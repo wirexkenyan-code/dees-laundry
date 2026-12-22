@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dee's Laundry</title>
 <style>
   body{font-family:Arial,sans-serif;margin:0;padding:20px;min-height:100vh;
@@ -36,12 +36,11 @@
     background:rgba(255,255,255,.25);animation:puff 1s linear infinite;left:-30px}
   @keyframes puff{from{transform:translateX(0) scale(.6);opacity:.8}to{transform:translateX(-70px) scale(1.8);opacity:0}}
 
-  /* ---- OWNER PROFILE IMAGE -- EXACT PICTURE ---- */
+  /* ---- OWNER PROFILE IMAGE ---- */
   .courier{display:flex;justify-content:center;margin:4px 0 14px}
   .courier .ph{
-    width:160px;          /* Scaled down slightly for mobile */
-    height:auto;          /* Keeps exact shape */
-    border-radius:12px;   /* Soft corners */
+    width:160px; height:auto;
+    border-radius:12px;
     border:3px solid #fff;
     box-shadow:0 8px 20px rgba(0,0,0,.6);
     display:block;
@@ -60,51 +59,34 @@
   .overdue{color:#b8402c;font-weight:bold}
   @keyframes greenblink{0%,100%{background-color:rgba(29,107,79,.15)}50%{background-color:rgba(29,107,79,.85)}}
   .blink-green{animation:greenblink .55s infinite;color:#fff}
-
-  @media (prefers-reduced-motion:reduce){
-    .bike{animation:none;left:20px}
-    .wheel,.smoke{animation:none}
-  }
+  @media (prefers-reduced-motion:reduce){ .bike{animation:none;left:20px} .wheel,.smoke{animation:none} }
 </style>
 </head>
 <body>
 
-<!-- reusable motorcycle art -->
+<!-- Motorcycle Art -->
 <div style="display:none">
   <svg id="bikeArt" viewBox="0 0 160 90">
-    <g>
-      <circle cx="70" cy="30" r="9" fill="#c98e63"/>
-      <path d="M61 26 q9 -12 12 -2 q2 4 -1 6 q-5 -4 -11 -4" fill="#222"/>
-      <path d="M70 39 q10 4 14 16 l-15 4 q-2 -12 -5 -14 Z" fill="#0f9d58"/>
-      <path d="M60 38 l18 4 q4 8 4 14 l-16 3 q0 -12 -6 -21 Z" fill="#0f9d58"/>
-      <path d="M82 55 l22 12 -5 6 -22 -10 Z" fill="#23394d"/>
-      <path d="M64 46 l-14 22 7 3 13 -20 Z" fill="#23394d"/>
-      <path d="M85 35 l10 2 -1 5 -10 -2 Z" fill="#fff"/>
-    </g>
-    <rect x="100" y="52" width="20" height="16" rx="2" fill="#0f9d58" stroke="#063" stroke-width="1.5"/>
-    <path d="M110 55 v10 M105 60 h10" stroke="#fff" stroke-width="2"/>
-    <path d="M50 66 L64 46 L82 55 L96 70 M50 66 L96 70 M60 50 L72 64" stroke="#1a1a1a" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <path d="M64 46 L60 30 l8 -2 6 16" stroke="#0f9d58" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <g><circle cx="70" cy="30" r="9" fill="#c98e63"/><path d="M61 26 q9 -12 12 -2 q2 4 -1 6 q-5 -4 -11 -4" fill="#222"/><path d="M70 39 q10 4 14 16 l-15 4 q-2 -12 -5 -14 Z" fill="#0f9d58"/><path d="M60 38 l18 4 q4 8 4 14 l-16 3 q0 -12 -6 -21 Z" fill="#0f9d58"/><path d="M82 55 l22 12 -5 6 -22 -10 Z" fill="#23394d"/><path d="M64 46 l-14 22 7 3 13 -20 Z" fill="#23394d"/><path d="M85 35 l10 2 -1 5 -10 -2 Z" fill="#fff"/></g>
+    <rect x="100" y="52" width="20" height="16" rx="2" fill="#0f9d58" stroke="#063" stroke-width="1.5"/><path d="M110 55 v10 M105 60 h10" stroke="#fff" stroke-width="2"/>
+    <path d="M50 66 L64 46 L82 55 L96 70 M50 66 L96 70 M60 50 L72 64" stroke="#1a1a1a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M64 46 L60 30 l8 -2 6 16" stroke="#0f9d58" stroke-width="4" fill="none" stroke-linecap="round"/>
     <g class="wheel"><circle cx="50" cy="70" r="14" fill="none" stroke="#111" stroke-width="5"/><circle cx="50" cy="70" r="7" fill="#0f9d58"/><path d="M50 63 V77 M43 70 H57 M45 65 L55 75 M55 65 L45 75" stroke="#111" stroke-width="1.5"/></g>
     <g class="wheel"><circle cx="96" cy="70" r="14" fill="none" stroke="#111" stroke-width="5"/><circle cx="96" cy="70" r="7" fill="#0f9d58"/><path d="M96 63 V77 M89 70 H103 M91 65 L101 75 M101 65 L91 75" stroke="#111" stroke-width="1.5"/></g>
-    <path d="M82 55 L88 42 l8 3" stroke="#1a1a1a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-    <circle cx="104" cy="48" r="3.5" fill="#ffe066" stroke="#996" stroke-width="1"/>
+    <path d="M82 55 L88 42 l8 3" stroke="#1a1a1a" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="104" cy="48" r="3.5" fill="#ffe066" stroke="#996" stroke-width="1"/>
   </svg>
 </div>
 
+<!-- Login Screen -->
 <div id="login">
   <h2>🧺 DEE'S LAUNDRY</h2>
-  <div class="lane">
-    <div class="road"></div>
-    <div class="smoke"></div>
-    <svg class="bike" viewBox="0 0 160 90"><use href="#bikeArt"/></svg>
-  </div>
+  <div class="lane"><div class="road"></div><div class="smoke"></div><svg class="bike" viewBox="0 0 160 90"><use href="#bikeArt"/></svg></div>
   <p>Enter your code</p>
-  <input type="password" id="pin" placeholder="Code" onkeydown="if(event.key==='Enter')doLogin()">
+  <input type="password" id="pin" placeholder="Code" onkeydown="if(event.key==='Enter')doLogin()"><br>
   <button onclick="doLogin()">Login</button>
   <p id="loginErr" style="color:red"></p>
 </div>
 
+<!-- User Modal -->
 <div class="modal-bg" id="userModal">
   <div class="modal">
     <h3>Add New User</h3>
@@ -115,20 +97,18 @@
   </div>
 </div>
 
+<!-- Main App -->
 <div id="app">
   <h1 style="text-align:center">DEE'S LAUNDRY</h1>
   <p style="text-align:center;color:#fff" id="today"></p>
 
-  <div class="lane">
-    <div class="road"></div>
-    <div class="smoke"></div>
-    <svg class="bike" viewBox="0 0 160 90"><use href="#bikeArt"/></svg>
-  </div>
+  <div class="lane"><div class="road"></div><div class="smoke"></div><svg class="bike" viewBox="0 0 160 90"><use href="#bikeArt"/></svg></div>
 
   <!-- YOUR EXACT IMAGE HERE -->
   <div class="courier">
     <div style="text-align:center">
-      <img class="ph" alt="Dee's Owner" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAAZABkAAD/7AARRHVha3JzcGwAAAAAEWZpY2ljb3JlY3RpYi1sb2dvAAMAAAABAAACAAAAZwfiY2FtZXJhIHNldHVwAAAAABRwcmV2aWV3AAAAEHB1YmxpYy1wcm9maWxlAAAAA2djbXB0AAAAAAAAAAAAABZjb3VyAHZpZABuYXRpdmUAAAB3AABkYXRhAQH//2QOAf/bAIQAAQIDAQEBAwMCAwQDAwMEBAYFBQUFBgcGBwgIChoICAoJCwoLCwsLCgsKCwsLCwsKDAAAAAAAAAAAAAAAAAAAAAAAAO/+ABEIARoBGgMBIgACEQEDEQH/xAAfAAABBQEBAQEBAQAAAAAAAAAAAQIDBAUGBwgJCgv/xAC1EAACAQMDAgQDBQUEBAAAAX0BAgMABBEFEiExQQYTUWEHInEUMoGRoQgjQrHBFVLR8CQzYnKCCQoWFxgZGiUmJygpKjQ1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4eLj5OXm5+jp6vHy8/T19vf4+fr/xAAfAQADAQEBAQEBAQEBAAAAAAAAAQIDBAUGBwgJCgv/xAC1EQACAQIEBAMEBwUEBAABAncAAQIDEQQFITEGEkFRB2FxEyIygQgUQpGhscEJIzNS8BVictEKFiQ04SXxFxgZGiYnKCkqNTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqCg4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2dri4+Tl5ufo6ery8/T19vf4+fr/2gAMAwEAAhEDEQA/AP38ooooAKKKKACiiigAooooAKKKKACiiigD//2Q==" style="opacity:1">
+       <!-- Image Source Fixed -->
+      <img class="ph" alt="Dee's Owner" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAAZABkAAD/7AARRHVha3JzcGwAAAAAEWZpY2ljb2YiY2h0b21zZXQ1AAAAABRwcmV2aWV3AAAAEHB1YmxpYy1wcm9maWxlAAAAA2djbXB0AAAAAAAAAAAAABZjb3VyAHZpZABuYXRpdmUAAAB3AABkYXRhAQH//2QOAf/bAIQAAQIDAQEBAwMCAwQDAwMEBAYFBQUFBgcGBwgIHoICAoJCwoLCwsLCgsKCwsLCwsKDAAAAAAAAAAAAAAAAAAAAAAAAO/+ABEIARoBGgMBIgACEQEDEQH/xAAfAAABBQEBAQEBAQAAAAAAAAAAAQIDBAUGBwgJCgv/xAC1EAACAQMDAgQDBQUEBAAAAX0BAgMABBEFEiExQQYTUWEHInEUMoGRoQgjQrHBFVLR8CQzYnKCCQoWFxgZGiUmJygpKjQ1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4eLj5OXm5+jp6vHy8/T19vf4+fr/xAAfAQADAQEBAQEBAQEBAAAAAAAAAQIDBAUGBwgJCgv/xAC1EQACAQIEBAMEBwUEBAABAncAAQIDEQQFITEGEkFRB2FxEyIygQgUQpGhscEJIzNS8BVictEKFiQ04SXxFxgZGiYnKCkqNTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqCg4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2dri4+Tl5ufo6ery8/T19vf4+fr/2gAMAwEAAhEDEQA/AP38ooooAKKKKACiiigAooooAKKKKACiiigD//2Q==" style="opacity:1">
       <div><span class="cap">👩‍💼 Dee's Laundry</span></div>
     </div>
   </div>
@@ -149,10 +129,7 @@
     <input id="delDate" type="date">
     <input id="delTime" type="time"><br>
     <input id="amount" type="number" placeholder="Amount (KSh)">
-    <select id="status">
-      <option value="unpaid">Unpaid</option>
-      <option value="paid">Paid</option>
-    </select>
+    <select id="status"><option value="unpaid">Unpaid</option><option value="paid">Paid</option></select>
     <button onclick="addOrder()">Add Order</button>
   </div>
 
@@ -171,158 +148,133 @@
 </div>
 
 <script>
-const KEY='dees_orders', UKEY='dees_users', DELCODE='0909';
-let d=new Date().toISOString().split('T')[0], isAdmin=false, users;
+  const KEY='dees_orders', UKEY='dees_users', DELCODE='0909';
+  let d=new Date().toISOString().split('T')[0];
+  let alerted={}; // Moved to top to avoid undefined errors
+  let isAdmin=false, users;
 
-users=JSON.parse(localStorage.getItem(UKEY)||'null')||[
-  {name:'User',code:'1212',admin:false},{name:'Admin',code:'2121',admin:true}];
-function saveUsers(){localStorage.setItem(UKEY,JSON.stringify(users))}
-document.getElementById('today').textContent=d;
+  users=JSON.parse(localStorage.getItem(UKEY)||'null')||[
+    {name:'User',code:'1212',admin:false},{name:'Admin',code:'2121',admin:true}];
+  
+  function saveUsers(){localStorage.setItem(UKEY,JSON.stringify(users))}
+  document.getElementById('today').textContent=d;
 
-function beep(){
-  try{
-    const ctx=new (window.AudioContext||window.webkitAudioContext)();
-    [0,0.25,0.5].forEach(t=>{
-      const o=ctx.createOscillator(),g=ctx.createGain();
-      o.type='sine';o.frequency.value=880;
-      o.connect(g);g.connect(ctx.destination);
-      g.gain.setValueAtTime(0.001,ctx.currentTime+t);
-      g.gain.exponentialRampToValueAtTime(0.4,ctx.currentTime+t+0.02);
-      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+t+0.2);
-      o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+0.22);
-    });
-  }catch(e){}
-}
-function checkReminders(){
-  const now=new Date(), t=document.getElementById('ordersTable');
-  getOrders().forEach((o,i)=>{
-    if(!o.delDate||!o.delTime)return;
-    const due=new Date(o.delDate+'T'+o.delTime);
-    const mins=Math.round((due-now)/60000);
-    [[60,'1hr'],[30,'30min'],[15,'15min']].forEach(([lvl,txt])=>{
-      const id=o.date+'|'+o.name+'|'+o.time+'|'+lvl;
-      const row=t.rows[i+1];
-      if(mins<=lvl&&mins>lvl-5&&!alerted[id]){
-        alerted[id]=true;beep();
-        if(row){
-          row.classList.remove('overdue');row.classList.add('blink-green');
-          const cell=row.cells[5];
-          cell.innerHTML=(cell.innerHTML.split('<small>')[0])+`<br><small>⏰ ${txt} TO GO!</small>`;
+  function beep(){
+    try{
+      const ctx=new (window.AudioContext||window.webkitAudioContext)();
+      [0,0.25,0.5].forEach(t=>{
+        const o=ctx.createOscillator(),g=ctx.createGain();
+        o.type='sine';o.frequency.value=880;
+        o.connect(g);g.connect(ctx.destination);
+        g.gain.setValueAtTime(0.001,ctx.currentTime+t);
+        g.gain.exponentialRampToValueAtTime(0.4,ctx.currentTime+t+0.02);
+        g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+t+0.2);
+        o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+0.22);
+      });
+    }catch(e){}
+  }
+
+  function checkReminders(){
+    const now=new Date(), t=document.getElementById('ordersTable');
+    getOrders().forEach((o,i)=>{
+      if(!o.delDate||!o.delTime)return;
+      const due=new Date(o.delDate+'T'+o.delTime);
+      const mins=Math.round((due-now)/60000);
+      [[60,'1hr'],[30,'30min'],[15,'15min']].forEach(([lvl,txt])=>{
+        const id=o.date+'|'+o.name+'|'+o.time+'|'+lvl;
+        const row=t.rows[i+1];
+        if(mins<=lvl&&mins>lvl-5&&!alerted[id]){
+          alerted[id]=true;beep();
+          if(row){
+            row.classList.remove('overdue');row.classList.add('blink-green');
+            const cell=row.cells[5];
+            cell.innerHTML=(cell.innerHTML.split('<small>')[0])+`<br><small>⏰ ${txt} TO GO!</small>`;
+          }
         }
-      }
+      });
+      if(mins<=0&&mins>-5){const row=t.rows[i+1];if(row)row.classList.remove('blink-green')}
     });
-    if(mins<=0&&mins>-5){const row=t.rows[i+1];if(row)row.classList.remove('blink-green')}
-  });
-}
-setInterval(checkReminders,20000);
-let alerted={};
+  }
+  // Safe Interval
+  setInterval(checkReminders,20000);
 
-function getAllOrders(){return JSON.parse(localStorage.getItem(KEY)||'[]')}
-function getOrders(){return getAllOrders().filter(o=>o.date===d)}
-function saveOrders(all){localStorage.setItem(KEY,JSON.stringify(all))}
+  function getAllOrders(){return JSON.parse(localStorage.getItem(KEY)||'[]')}
+  function getOrders(){return getAllOrders().filter(o=>o.date===d)}
+  function saveOrders(all){localStorage.setItem(KEY,JSON.stringify(all))}
 
-function renderAllTime(){
-  let sum=0,collected=0;
-  getAllOrders().forEach(o=>{sum+=o.amount;if(o.status==='paid')collected+=o.amount});
-  document.getElementById('allTimeTotal').textContent='KSh '+sum.toLocaleString();
-  document.getElementById('allTimeTotal').title='Collected so far: KSh '+collected.toLocaleString();
-}
+  function renderAllTime(){
+    let sum=0,collected=0;getAllOrders().forEach(o=>{sum+=o.amount;if(o.status==='paid')collected+=o.amount});
+    document.getElementById('allTimeTotal').textContent='KSh '+sum.toLocaleString();
+    document.getElementById('allTimeTotal').title='Collected so far: KSh '+collected.toLocaleString();
+  }
 
-function doLogin(){
-  const p=document.getElementById('pin').value;
-  const u=users.find(x=>x.code===p);
-  if(u){
-    isAdmin=u.admin;
-    if(isAdmin)document.getElementById('userPanel').style.display='block';
-    document.getElementById('login').style.display='none';
-    document.getElementById('app').classList.add('on');
-    render();renderUsers();renderAllTime();checkReminders();
-  }else document.getElementById('loginErr').textContent='Wrong code';
-}
-function doLogout(){location.reload()}
-
-function addUser(){
-  const n=document.getElementById('newUserName').value.trim();
-  const c=document.getElementById('newUserCode').value.trim();
-  if(!n||c.length<4){alert('Enter a name and 4-digit code');return}
-  if(users.some(u=>u.code===c)){alert('Code already in use');return}
-  users.push({name:n,code:c,admin:false});saveUsers();
-  document.getElementById('newUserName').value='';
-  document.getElementById('newUserCode').value='';
-  document.getElementById('userModal').classList.remove('open');
-  renderUsers();alert('User "'+n+'" saved!');
-}
-function delUser(i){
-  const code=prompt('🔒 Enter delete code:');
-  if(code!==DELCODE){if(code!==null)alert('Wrong code');return}
-  users.splice(i,1);saveUsers();renderUsers();
-}
-function renderUsers(){
-  const el=document.getElementById('userList');el.innerHTML='';
-  users.forEach((u,i)=>{
-    el.innerHTML+=`<div>${u.name} ${u.admin?'👑':''}
-      ${!u.admin?`<button onclick="delUser(${i})">🗑</button>`:''}</div>`;
-  });
-}
-
-function addOrder(){
-  const n=document.getElementById('cname').value.trim();
-  const amt=parseFloat(document.getElementById('amount').value);
-  if(!n||!amt){alert('Enter name and amount');return}
-  const all=getAllOrders();
-  all.push({date:d,time:new Date().toLocaleTimeString(),name:n,
-    phone:document.getElementById('cphone').value,
-    weight:document.getElementById('weight').value||0,
-    shoes:document.getElementById('shoes').value||0,
-    blankets:document.getElementById('blankets').value||0,
-    delDate:document.getElementById('delDate').value,
-    delTime:document.getElementById('delTime').value,
-    amount:amt,status:document.getElementById('status').value});
-  saveOrders(all);
-  ['cname','cphone','weight','shoes','blankets','amount','delDate','delTime'].forEach(i=>document.getElementById(i).value='');
-  render();renderAllTime();
-}
-function togglePay(i){
-  const all=getAllOrders();
-  const k=all.indexOf(getOrders()[i]);
-  all[k].status=all[k].status==='paid'?'unpaid':'paid';
-  saveOrders(all);render();renderAllTime();
-}
-function delOrder(i){
-  const code=prompt('🔒 Enter delete code:');
-  if(code===null)return;
-  if(code!==DELCODE){alert('Wrong delete code');return}
-  const all=getAllOrders();
-  all.splice(all.indexOf(getOrders()[i]),1);
-  saveOrders(all);render();renderAllTime();
-}
-function render(){
-  const t=document.getElementById('ordersTable');
-  t.innerHTML='<tr><th>Time</th><th>Name</th><th>Weight(Kg)</th><th>Shoes</th><th>Blankets</th><th>📅 Delivery</th><th>Amount</th><th>Status</th><th></th></tr>';
-  let total=0,paid=0,now=new Date();
-  getOrders().forEach((o,i)=>{
-    if(o.status==='paid')paid+=o.amount;total+=o.amount;
-    let cls='';
-    if(o.delDate&&o.delTime){const dt=new Date(o.delDate+'T'+o.delTime);
-      if(dt<now&&o.status!=='paid')cls='overdue';}
-    t.innerHTML+=`<tr class="${cls}"><td>${o.time}</td><td>${o.name}<br><small>${o.phone}</small></td>
-    <td>${o.weight||0}</td><td>${o.shoes||0}</td><td>${o.blankets||0}</td>
-    <td>${o.delDate?(o.delDate+' '+(o.delTime||'')):'-'}${cls?'<br><small>OVERDUE</small>':''}</td>
-    <td>KSh ${o.amount}</td>
-    <td><button onclick="togglePay(${i})">${o.status}</button></td>
-    <td>${isAdmin?`<button onclick="delOrder(${i})">🗑</button>`:'-'}</td></tr>`;
-  });
-  document.getElementById('total').textContent=`Today — Total: KSh ${total} | Collected: KSh ${paid} | Pending: KSh ${total-paid}`;
-}
-function exportCSV(){
-  let csv='Date,Time,Name,Phone,Weight(Kgs),Shoes,Blankets,DeliveryDate,DeliveryTime,Amount,Status\n';
-  getAllOrders().forEach(o=>{
-    csv+=`${o.date},${o.time},${o.name},${o.phone},${o.weight||0},${o.shoes||0},${o.blankets||0},${o.delDate||''},${o.delTime||''},${o.amount},${o.status}\n`;
-  });
-  const a=document.createElement('a');
-  a.href='data:text/csv,'+encodeURIComponent(csv);
-  a.download='dees-laundry.csv';a.click();
-}
+  function doLogin(){
+    const p=document.getElementById('pin').value;
+    const u=users.find(x=>x.code===p);
+    if(u){
+      isAdmin=u.admin;
+      if(isAdmin)document.getElementById('userPanel').style.display='block';
+      document.getElementById('login').style.display='none';
+      document.getElementById('app').classList.add('on');
+      render();renderUsers();renderAllTime();checkReminders();
+    }else document.getElementById('loginErr').textContent='Wrong code';
+  }
+  function doLogout(){location.reload()}
+  function addUser(){
+    const n=document.getElementById('newUserName').value.trim();
+    const c=document.getElementById('newUserCode').value.trim();
+    if(!n||c.length<4){alert('Enter name and 4-digit code');return}
+    if(users.some(u=>u.code===c)){alert('Code taken');return}
+    users.push({name:n,code:c,admin:false});saveUsers();
+    document.getElementById('newUserName').value='';document.getElementById('newUserCode').value='';
+    document.getElementById('userModal').classList.remove('open');renderUsers();alert('User '+n+' saved!');
+  }
+  function delUser(i){
+    if(prompt('🔒 Delete Code (0909):')!==DELCODE)return;
+    users.splice(i,1);saveUsers();renderUsers();
+  }
+  function renderUsers(){
+    const el=document.getElementById('userList');el.innerHTML='';
+    users.forEach((u,i)=>{el.innerHTML+=`<div>${u.name} ${u.admin?'👑':''} ${!u.admin?`<button onclick="delUser(${i})">🗑</button>`:''}</div>`});
+  }
+  function addOrder(){
+    const n=document.getElementById('cname').value.trim();
+    const amt=parseFloat(document.getElementById('amount').value);
+    if(!n||!amt){alert('Enter name & amount');return}
+    const all=getAllOrders();
+    all.push({date:d,time:new Date().toLocaleTimeString(),name:n, phone:document.getElementById('cphone').value, weight:document.getElementById('weight').value||0, shoes:document.getElementById('shoes').value||0, blankets:document.getElementById('blankets').value||0, delDate:document.getElementById('delDate').value, delTime:document.getElementById('delTime').value, amount:amt,status:document.getElementById('status').value});
+    saveOrders(all);
+    ['cname','cphone','weight','shoes','blankets','amount','delDate','delTime'].forEach(i=>document.getElementById(i).value='');
+    render();renderAllTime();
+  }
+  function togglePay(i){
+    const all=getAllOrders(); const k=all.indexOf(getOrders()[i]);
+    all[k].status=all[k].status==='paid'?'unpaid':'paid'; saveOrders(all);render();renderAllTime();
+  }
+  function delOrder(i){
+    if(prompt('🔒 Delete Code (0909):')!==DELCODE)return;
+    const all=getAllOrders();all.splice(all.indexOf(getOrders()[i]),1); saveOrders(all);render();renderAllTime();
+  }
+  function render(){
+    const t=document.getElementById('ordersTable');
+    t.innerHTML='<tr><th>Time</th><th>Name</th><th>Wt(Kg)</th><th>Shoes</th><th>Duvets</th><th>Delivery</th><th>Amount</th><th>Status</th><th></th></tr>';
+    let total=0,paid=0,now=new Date();
+    getOrders().forEach((o,i)=>{
+      if(o.status==='paid')paid+=o.amount;total+=o.amount;
+      let cls='';if(o.delDate&&o.delTime&&new Date(o.delDate+'T'+o.delTime)<now&&o.status!=='paid')cls='overdue';
+      t.innerHTML+=`<tr class="${cls}"><td>${o.time}</td><td>${o.name}<br><small>${o.phone}</small></td>
+      <td>${o.weight||0}</td><td>${o.shoes||0}</td><td>${o.blankets||0}</td>
+      <td>${o.delDate?(o.delDate+' '+(o.delTime||'')):'-'}${cls?'<br><small>OVERDUE</small>':''}</td>
+      <td>KSh ${o.amount}</td><td><button onclick="togglePay(${i})">${o.status}</button></td>
+      <td>${isAdmin?`<button onclick="delOrder(${i})">🗑</button>`:'-'}</td></tr>`;
+    });
+    document.getElementById('total').textContent=`Today — Total: KSh ${total} | Collected: KSh ${paid} | Pending: KSh ${total-paid}`;
+  }
+  function exportCSV(){
+    let csv='Date,Time,Name,Phone,Weight,Shoes,Blankets,DeliveryDate,DeliveryTime,Amount,Status\n';
+    getAllOrders().forEach(o=>{csv+=`${o.date},${o.time},${o.name},${o.phone},${o.weight||0},${o.shoes||0},${o.blankets||0},${o.delDate||''},${o.delTime||''},${o.amount},${o.status}\n`});
+    const a=document.createElement('a');a.href='data:text/csv,'+encodeURIComponent(csv);a.download='dees-laundry.csv';a.click();
+  }
 </script>
 </body>
 </html>
