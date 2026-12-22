@@ -21,18 +21,27 @@
   h1,h2,h3{color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.5)}
   .panel h3{color:#23261e;text-shadow:none}
 
-  /* ---- Digital clock ---- */
-  #clock{display:inline-block;font-family:'Courier New',Courier,monospace;font-weight:bold;
-    font-size:clamp(28px,7vw,48px);color:#0f9d58;background:#0a2417;
-    padding:10px 26px;border-radius:12px;letter-spacing:6px;
-    border:2px solid #0f9d58;box-shadow:0 0 18px rgba(15,157,88,.55),inset 0 0 14px rgba(15,157,88,.3);
-    text-shadow:0 0 10px #0f9d58,0 0 22px rgba(15,157,88,.7);margin:8px 0 4px}
-  #clock .sep{animation:blinksep 1s step-start infinite}
-  @keyframes blinksep{50%{opacity:.25}}
+  /* ---- motorcycle lane ---- */
+  .lane{position:relative;height:110px;overflow:hidden;margin:6px 0 12px;
+    background:linear-gradient(to bottom,rgba(255,255,255,.06) 55%,rgba(0,0,0,.35));
+    border-radius:14px;border:1.5px solid rgba(255,255,255,.15)}
+  .lane .road{position:absolute;bottom:18px;left:0;right:0;height:0;
+    border-top:3px dashed rgba(255,255,255,.35)}
+  .bike{position:absolute;bottom:16px;left:-160px;width:150px;
+    animation:drive 7s linear infinite;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+  @keyframes drive{from{transform:translateX(0)}to{transform:translateX(calc(100vw + 340px))}}
+  .wheel{animation:spin .5s linear infinite;transform-origin:center}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .smoke{position:absolute;bottom:20px;width:14px;height:14px;border-radius:50%;
+    background:rgba(255,255,255,.25);animation:puff 1s linear infinite;left:-30px}
+  @keyframes puff{from{transform:translateX(0) scale(.6);opacity:.8}to{transform:translateX(-70px) scale(1.8);opacity:0}}
 
-  ---- people illustration ---- */
-  .people{display:flex;justify-content:center;gap:70px;margin:14px 0 6px;opacity:.9}
-  .people svg{width:130px;height:170px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+  /* ---- courier photo ---- */
+  .courier{display:flex;justify-content:center;margin:4px 0 14px}
+  .courier .ph{width:min(320px,86%);border-radius:16px;border:3px solid #0f9d58;
+    box-shadow:0 10px 26px rgba(0,0,0,.5);display:block}
+  .courier .cap{text-align:center;color:#fff;font-size:13px;margin-top:8px;letter-spacing:1px;
+    background:rgba(0,0,0,.45);border-radius:999px;padding:4px 14px;display:inline-block}
 
   .alltime{display:inline-block;background:rgba(255,255,255,.93);padding:14px 22px;border-radius:12px;margin-top:12px}
   .alltime .lbl{font-size:14px;color:#555;letter-spacing:1px;text-transform:uppercase;font-weight:bold}
@@ -44,14 +53,50 @@
   .overdue{color:#b8402c;font-weight:bold}
   @keyframes greenblink{0%,100%{background-color:rgba(29,107,79,.15)}50%{background-color:rgba(29,107,79,.85)}}
   .blink-green{animation:greenblink .55s infinite;color:#fff}
+
+  @media (prefers-reduced-motion:reduce){
+    .bike{animation:none;left:20px}
+    .wheel,.smoke{animation:none}
+  }
 </style>
 </head>
 <body>
 
+<!-- reusable animation -->
+<div style="display:none">
+  <svg id="bikeArt" viewBox="0 0 160 90">
+    <!-- rider -->
+    <g>
+      <circle cx="70" cy="30" r="9" fill="#c98e63"/>
+      <path d="M61 26 q9 -12 12 -2 q2 4 -1 6 q-5 -4 -11 -4" fill="#222"/>
+      <path d="M70 39 q10 4 14 16 l-15 4 q-2 -12 -5 -14 Z" fill="#0f9d58"/>
+      <path d="M60 38 l18 4 q4 8 4 14 l-16 3 q0 -12 -6 -21 Z" fill="#0f9d58"/>
+      <path d="M82 55 l22 12 -5 6 -22 -10 Z" fill="#23394d"/>
+      <path d="M64 46 l-14 22 7 3 13 -20 Z" fill="#23394d"/>
+      <path d="M85 35 l10 2 -1 5 -10 -2 Z" fill="#fff"/>
+    </g>
+    <!-- delivery box -->
+    <rect x="100" y="52" width="20" height="16" rx="2" fill="#0f9d58" stroke="#063" stroke-width="1.5"/>
+    <path d="M110 55 v10 M105 60 h10" stroke="#fff" stroke-width="2"/>
+    <!-- frame -->
+    <path d="M50 66 L64 46 L82 55 L96 70 M50 66 L96 70 M60 50 L72 64" stroke="#1a1a1a" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M64 46 L60 30 l8 -2 6 16" stroke="#0f9d58" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <!-- wheels -->
+    <g class="wheel"><circle cx="50" cy="70" r="14" fill="none" stroke="#111" stroke-width="5"/><circle cx="50" cy="70" r="7" fill="#0f9d58"/><path d="M50 63 V77 M43 70 H57 M45 65 L55 75 M55 65 L45 75" stroke="#111" stroke-width="1.5"/></g>
+    <g class="wheel"><circle cx="96" cy="70" r="14" fill="none" stroke="#111" stroke-width="5"/><circle cx="96" cy="70" r="7" fill="#0f9d58"/><path d="M96 63 V77 M89 70 H103 M91 65 L101 75 M101 65 L91 75" stroke="#111" stroke-width="1.5"/></g>
+    <!-- handlebar -->
+    <path d="M82 55 L88 42 l8 3" stroke="#1a1a1a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <!-- headlight -->
+    <circle cx="104" cy="48" r="3.5" fill="#ffe066" stroke="#996" stroke-width="1"/>
+  </svg>
+</div>
+
 <div id="login">
   <h2>🧺 DEE'S LAUNDRY</h2>
-  <div style="text-align:center">
-    <div id="clock"><span id="cl">00</span><span class="sep">:</span><span id="cm">00</span><span class="sep">:</span><span id="cs">00</span></div>
+  <div class="lane">
+    <div class="road"></div>
+    <div class="smoke"></div>
+    <svg class="bike" viewBox="0 0 160 90"><use href="#bikeArt"/></svg>
   </div>
   <p>Enter your code</p>
   <input type="password" id="pin" placeholder="Code" onkeydown="if(event.key==='Enter')doLogin()">
@@ -71,32 +116,22 @@
 
 <div id="app">
   <h1 style="text-align:center">DEE'S LAUNDRY</h1>
+  <p style="text-align:center;color:#fff" id="today"></p>
 
-  <div style="text-align:center">
-    <div id="clock"><span id="cl2">00</span><span class="sep">:</span><span id="cm2">00</span><span class="sep">:</span><span id="cs2">00</span></div>
-    <p style="color:#fff;font-size:13px;letter-spacing:2px" id="today"></p>
+  <!-- green delivery bike -->
+  <div class="lane">
+    <div class="road"></div>
+    <div class="smoke"></div>
+    <svg class="bike" viewBox="0 0 160 90"><use href="#bikeArt"/></svg>
   </div>
 
-  <!-- Lady and man illustration -->
-  <div class="people">
-    <svg viewBox="0 0 100 130" aria-label="man">
-      <circle cx="50" cy="26" r="16" fill="#e8b98a"/>
-      <path d="M42 12 q8 -10 16 0 q3 2 2 8 q-10 -6 -20 0 q-1 -6 2 -8" fill="#3a2b1c"/>
-      <path d="M28 128 L34 78 q2 -12 16 -12 q14 0 16 12 L72 128 Z" fill="#2c5f8a"/>
-      <path d="M34 74 q16 8 32 0 l4 22 q-20 8 -40 0 Z" fill="#fff"/>
-      <path d="M28 128 L26 100 l8 -2 4 30 Z" fill="#23394d"/>
-      <path d="M72 128 L74 100 l-8 -2 -4 30 Z" fill="#23394d"/>
-    </svg>
-    <svg viewBox="0 0 100 130" aria-label="woman">
-      <circle cx="50" cy="26" r="16" fill="#c98e63"/>
-      <path d="M38 30 q-4 -22 12 -22 q16 0 12 22 q-4 10 -24 0" fill="#221a12"/>
-      <circle cx="22" cy="62" r="2" fill="#ffb3c1"/>
-      <path d="M30 128 L36 80 q2 -14 14 -14 q12 0 14 14 L70 128 Z" fill="#a63d57"/>
-      <path d="M40 66 q10 8 20 0 l2 16 q-12 6 -24 0 Z" fill="#fff"/>
-      <path d="M30 128 L28 102 l8 -1 4 27 Z" fill="#5e1f30"/>
-      <path d="M70 128 L72 102 l-8 -1 -4 27 Z" fill="#5e1f30"/>
-      <path d="M42 84 q8 4 16 0 l3 12 q-11 4 -22 0 Z" fill="#e8e2d6"/>
-    </svg>
+  <!-- smiling courier -->
+  <div class="courier">
+    <div style="text-align:center">
+      <img class="ph" alt="Dee's Laundry delivery team"
+        src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=640&q=80&auto=format&fit=crop">
+      <div><span class="cap">🚚 Fresh, clean & on time — Dee's Delivery Team</span></div>
+    </div>
   </div>
 
   <div class="alltime">
@@ -145,18 +180,7 @@ users=JSON.parse(localStorage.getItem(UKEY)||'null')||[
 function saveUsers(){localStorage.setItem(UKEY,JSON.stringify(users))}
 document.getElementById('today').textContent=d;
 
-// ---------- REAL-TIME DIGITAL CLOCK ----------
-function pad(n){return String(n).padStart(2,'0')}
-function tickClock(){
-  const n=new Date();
-  const h=pad(n.getHours()),m=pad(n.getMinutes()),s=pad(n.getSeconds());
-  ['cl','cm','cs'].forEach((id,i)=>{document.getElementById(id).textContent=[h,m,s][i]});
-  ['cl2','cm2','cs2'].forEach((id,i)=>{document.getElementById(id).textContent=[h,m,s][i]});
-}
-tickClock();setInterval(tickClock,1000);
-// ---------- END CLOCK ----------
-
-// ---------- reminders ----------
+// reminders
 let alerted={};
 function beep(){
   try{
@@ -199,7 +223,6 @@ function getAllOrders(){return JSON.parse(localStorage.getItem(KEY)||'[]')}
 function getOrders(){return getAllOrders().filter(o=>o.date===d)}
 function saveOrders(all){localStorage.setItem(KEY,JSON.stringify(all))}
 
-// ---------- TOTAL SALES ALL TIME ----------
 function renderAllTime(){
   let sum=0,collected=0;
   getAllOrders().forEach(o=>{sum+=o.amount;if(o.status==='paid')collected+=o.amount});
