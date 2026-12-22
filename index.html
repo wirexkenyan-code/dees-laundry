@@ -6,7 +6,7 @@
 <title>Dee's Laundry</title>
 <style>
   body{font-family:Arial,sans-serif;margin:0;padding:20px;min-height:100vh;
-    background:linear-gradient(rgba(20,25,20,.75),rgba(20,25,20,.75)),
+    background:linear-gradient(rgba(20,25,20,.72),rgba(20,25,20,.72)),
     url('https://images.unsplash.com/photo-1582735689369-4fe89db7114c?w=1600&q=80') center/cover fixed no-repeat;}
   button{font-size:16px;padding:10px 20px;margin:4px;cursor:pointer;border:none;border-radius:6px}
   input,select{font-size:16px;padding:10px;margin:4px;width:180px;border-radius:6px;border:1px solid #ccc}
@@ -20,16 +20,39 @@
   .total{font-size:20px;color:#1d6b4f;font-weight:bold;margin-top:10px}
   h1,h2,h3{color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.5)}
   .panel h3{color:#23261e;text-shadow:none}
+
+  /* ---- Digital clock ---- */
+  #clock{display:inline-block;font-family:'Courier New',Courier,monospace;font-weight:bold;
+    font-size:clamp(28px,7vw,48px);color:#0f9d58;background:#0a2417;
+    padding:10px 26px;border-radius:12px;letter-spacing:6px;
+    border:2px solid #0f9d58;box-shadow:0 0 18px rgba(15,157,88,.55),inset 0 0 14px rgba(15,157,88,.3);
+    text-shadow:0 0 10px #0f9d58,0 0 22px rgba(15,157,88,.7);margin:8px 0 4px}
+  #clock .sep{animation:blinksep 1s step-start infinite}
+  @keyframes blinksep{50%{opacity:.25}}
+
+  ---- people illustration ---- */
+  .people{display:flex;justify-content:center;gap:70px;margin:14px 0 6px;opacity:.9}
+  .people svg{width:130px;height:170px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+
+  .alltime{display:inline-block;background:rgba(255,255,255,.93);padding:14px 22px;border-radius:12px;margin-top:12px}
+  .alltime .lbl{font-size:14px;color:#555;letter-spacing:1px;text-transform:uppercase;font-weight:bold}
+  .alltime .val{font-size:32px;font-weight:bold;color:#0f9d58;font-family:'Courier New',monospace}
+
   .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:center;justify-content:center;z-index:99}
   .modal-bg.open{display:flex}
   .modal{background:#fff;padding:24px;border-radius:12px;max-width:380px;width:90%}
   .overdue{color:#b8402c;font-weight:bold}
+  @keyframes greenblink{0%,100%{background-color:rgba(29,107,79,.15)}50%{background-color:rgba(29,107,79,.85)}}
+  .blink-green{animation:greenblink .55s infinite;color:#fff}
 </style>
 </head>
 <body>
 
 <div id="login">
   <h2>🧺 DEE'S LAUNDRY</h2>
+  <div style="text-align:center">
+    <div id="clock"><span id="cl">00</span><span class="sep">:</span><span id="cm">00</span><span class="sep">:</span><span id="cs">00</span></div>
+  </div>
   <p>Enter your code</p>
   <input type="password" id="pin" placeholder="Code" onkeydown="if(event.key==='Enter')doLogin()">
   <button onclick="doLogin()">Login</button>
@@ -47,8 +70,39 @@
 </div>
 
 <div id="app">
-  <h1>DEE'S LAUNDRY</h1>
-  <p><span id="today"></span> — <b id="whoami"></b></p>
+  <h1 style="text-align:center">DEE'S LAUNDRY</h1>
+
+  <div style="text-align:center">
+    <div id="clock"><span id="cl2">00</span><span class="sep">:</span><span id="cm2">00</span><span class="sep">:</span><span id="cs2">00</span></div>
+    <p style="color:#fff;font-size:13px;letter-spacing:2px" id="today"></p>
+  </div>
+
+  <!-- Lady and man illustration -->
+  <div class="people">
+    <svg viewBox="0 0 100 130" aria-label="man">
+      <circle cx="50" cy="26" r="16" fill="#e8b98a"/>
+      <path d="M42 12 q8 -10 16 0 q3 2 2 8 q-10 -6 -20 0 q-1 -6 2 -8" fill="#3a2b1c"/>
+      <path d="M28 128 L34 78 q2 -12 16 -12 q14 0 16 12 L72 128 Z" fill="#2c5f8a"/>
+      <path d="M34 74 q16 8 32 0 l4 22 q-20 8 -40 0 Z" fill="#fff"/>
+      <path d="M28 128 L26 100 l8 -2 4 30 Z" fill="#23394d"/>
+      <path d="M72 128 L74 100 l-8 -2 -4 30 Z" fill="#23394d"/>
+    </svg>
+    <svg viewBox="0 0 100 130" aria-label="woman">
+      <circle cx="50" cy="26" r="16" fill="#c98e63"/>
+      <path d="M38 30 q-4 -22 12 -22 q16 0 12 22 q-4 10 -24 0" fill="#221a12"/>
+      <circle cx="22" cy="62" r="2" fill="#ffb3c1"/>
+      <path d="M30 128 L36 80 q2 -14 14 -14 q12 0 14 14 L70 128 Z" fill="#a63d57"/>
+      <path d="M40 66 q10 8 20 0 l2 16 q-12 6 -24 0 Z" fill="#fff"/>
+      <path d="M30 128 L28 102 l8 -1 4 27 Z" fill="#5e1f30"/>
+      <path d="M70 128 L72 102 l-8 -1 -4 27 Z" fill="#5e1f30"/>
+      <path d="M42 84 q8 4 16 0 l3 12 q-11 4 -22 0 Z" fill="#e8e2d6"/>
+    </svg>
+  </div>
+
+  <div class="alltime">
+    <div class="lbl">💰 Total Sales (All Time)</div>
+    <div class="val" id="allTimeTotal">KSh 0</div>
+  </div>
 
   <div class="panel">
     <h3>New Order</h3>
@@ -68,10 +122,10 @@
     <button onclick="addOrder()">Add Order</button>
   </div>
 
-  <div class="panel">
+  <div class="panel" id="userPanel" style="display:none">
     <h3>Users</h3>
     <div id="userList"></div>
-    <button id="addUserBtn" style="display:none" onclick="document.getElementById('userModal').classList.add('open')">➕ Add User</button>
+    <button id="addUserBtn" onclick="document.getElementById('userModal').classList.add('open')">➕ Add User</button>
   </div>
 
   <h3>Today's Orders</h3>
@@ -86,25 +140,82 @@
 const KEY='dees_orders', UKEY='dees_users', DELCODE='0909';
 let d=new Date().toISOString().split('T')[0], isAdmin=false, users;
 
-// --- users: defaults + saved ---
 users=JSON.parse(localStorage.getItem(UKEY)||'null')||[
   {name:'User',code:'1212',admin:false},{name:'Admin',code:'2121',admin:true}];
 function saveUsers(){localStorage.setItem(UKEY,JSON.stringify(users))}
 document.getElementById('today').textContent=d;
 
-function getOrders(){return JSON.parse(localStorage.getItem(KEY)||'[]').filter(o=>o.date===d)}
+// ---------- REAL-TIME DIGITAL CLOCK ----------
+function pad(n){return String(n).padStart(2,'0')}
+function tickClock(){
+  const n=new Date();
+  const h=pad(n.getHours()),m=pad(n.getMinutes()),s=pad(n.getSeconds());
+  ['cl','cm','cs'].forEach((id,i)=>{document.getElementById(id).textContent=[h,m,s][i]});
+  ['cl2','cm2','cs2'].forEach((id,i)=>{document.getElementById(id).textContent=[h,m,s][i]});
+}
+tickClock();setInterval(tickClock,1000);
+// ---------- END CLOCK ----------
+
+// ---------- reminders ----------
+let alerted={};
+function beep(){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    [0,0.25,0.5].forEach(t=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.type='sine';o.frequency.value=880;
+      o.connect(g);g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.001,ctx.currentTime+t);
+      g.gain.exponentialRampToValueAtTime(0.4,ctx.currentTime+t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+t+0.2);
+      o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+0.22);
+    });
+  }catch(e){}
+}
+function checkReminders(){
+  const now=new Date(), t=document.getElementById('ordersTable');
+  getOrders().forEach((o,i)=>{
+    if(!o.delDate||!o.delTime)return;
+    const due=new Date(o.delDate+'T'+o.delTime);
+    const mins=Math.round((due-now)/60000);
+    [[60,'1hr'],[30,'30min'],[15,'15min']].forEach(([lvl,txt])=>{
+      const id=o.date+'|'+o.name+'|'+o.time+'|'+lvl;
+      const row=t.rows[i+1];
+      if(mins<=lvl&&mins>lvl-5&&!alerted[id]){
+        alerted[id]=true;beep();
+        if(row){
+          row.classList.remove('overdue');row.classList.add('blink-green');
+          const cell=row.cells[5];
+          cell.innerHTML=(cell.innerHTML.split('<small>')[0])+`<br><small>⏰ ${txt} TO GO!</small>`;
+        }
+      }
+    });
+    if(mins<=0&&mins>-5){const row=t.rows[i+1];if(row)row.classList.remove('blink-green')}
+  });
+}
+setInterval(checkReminders,20000);
+
+function getAllOrders(){return JSON.parse(localStorage.getItem(KEY)||'[]')}
+function getOrders(){return getAllOrders().filter(o=>o.date===d)}
 function saveOrders(all){localStorage.setItem(KEY,JSON.stringify(all))}
+
+// ---------- TOTAL SALES ALL TIME ----------
+function renderAllTime(){
+  let sum=0,collected=0;
+  getAllOrders().forEach(o=>{sum+=o.amount;if(o.status==='paid')collected+=o.amount});
+  document.getElementById('allTimeTotal').textContent='KSh '+sum.toLocaleString();
+  document.getElementById('allTimeTotal').title='Collected so far: KSh '+collected.toLocaleString();
+}
 
 function doLogin(){
   const p=document.getElementById('pin').value;
   const u=users.find(x=>x.code===p);
   if(u){
     isAdmin=u.admin;
-    document.getElementById('whoami').textContent=u.name+(isAdmin?' (Admin)':'');
-    if(isAdmin)document.getElementById('addUserBtn').style.display='inline-block';
+    if(isAdmin)document.getElementById('userPanel').style.display='block';
     document.getElementById('login').style.display='none';
     document.getElementById('app').classList.add('on');
-    render(); renderUsers();
+    render();renderUsers();renderAllTime();checkReminders();
   }else document.getElementById('loginErr').textContent='Wrong code';
 }
 function doLogout(){location.reload()}
@@ -114,13 +225,11 @@ function addUser(){
   const c=document.getElementById('newUserCode').value.trim();
   if(!n||c.length<4){alert('Enter a name and 4-digit code');return}
   if(users.some(u=>u.code===c)){alert('Code already in use');return}
-  users.push({name:n,code:c,admin:false});
-  saveUsers();
+  users.push({name:n,code:c,admin:false});saveUsers();
   document.getElementById('newUserName').value='';
   document.getElementById('newUserCode').value='';
   document.getElementById('userModal').classList.remove('open');
-  renderUsers();
-  alert('User "'+n+'" saved! They can now log in with their code.');
+  renderUsers();alert('User "'+n+'" saved!');
 }
 function delUser(i){
   const code=prompt('🔒 Enter delete code:');
@@ -128,25 +237,18 @@ function delUser(i){
   users.splice(i,1);saveUsers();renderUsers();
 }
 function renderUsers(){
-  const el=document.getElementById('userList');
-  el.innerHTML='';
+  const el=document.getElementById('userList');el.innerHTML='';
   users.forEach((u,i)=>{
-    el.innerHTML+=`<div>${u.name}${u.admin?' (Admin)':''}
-      ${isAdmin&&!u.admin?`<button onclick="delUser(${i})">🗑</button>`:''}
-      ${isAdmin&&u.admin?`<button onclick="resetPass(${i})">🔑</button>`:''}</div>`;
+    el.innerHTML+=`<div>${u.name} ${u.admin?'👑':''}
+      ${!u.admin?`<button onclick="delUser(${i})">🗑</button>`:''}</div>`;
   });
-}
-function resetPass(i){
-  const c=prompt('New 4-digit code for Admin:');
-  if(!c||c.length<4)return;
-  users[i].code=c;saveUsers();alert('Admin code changed!');
 }
 
 function addOrder(){
   const n=document.getElementById('cname').value.trim();
   const amt=parseFloat(document.getElementById('amount').value);
   if(!n||!amt){alert('Enter name and amount');return}
-  const all=JSON.parse(localStorage.getItem(KEY)||'[]');
+  const all=getAllOrders();
   all.push({date:d,time:new Date().toLocaleTimeString(),name:n,
     phone:document.getElementById('cphone').value,
     weight:document.getElementById('weight').value||0,
@@ -157,21 +259,21 @@ function addOrder(){
     amount:amt,status:document.getElementById('status').value});
   saveOrders(all);
   ['cname','cphone','weight','shoes','blankets','amount','delDate','delTime'].forEach(i=>document.getElementById(i).value='');
-  render();
+  render();renderAllTime();
 }
 function togglePay(i){
-  const all=JSON.parse(localStorage.getItem(KEY)||'[]');
+  const all=getAllOrders();
   const k=all.indexOf(getOrders()[i]);
   all[k].status=all[k].status==='paid'?'unpaid':'paid';
-  saveOrders(all);render();
+  saveOrders(all);render();renderAllTime();
 }
 function delOrder(i){
   const code=prompt('🔒 Enter delete code:');
   if(code===null)return;
   if(code!==DELCODE){alert('Wrong delete code');return}
-  const all=JSON.parse(localStorage.getItem(KEY)||'[]');
+  const all=getAllOrders();
   all.splice(all.indexOf(getOrders()[i]),1);
-  saveOrders(all);render();
+  saveOrders(all);render();renderAllTime();
 }
 function render(){
   const t=document.getElementById('ordersTable');
@@ -180,7 +282,7 @@ function render(){
   getOrders().forEach((o,i)=>{
     if(o.status==='paid')paid+=o.amount;total+=o.amount;
     let cls='';
-    if(o.delDate){const dt=new Date(o.delDate+'T'+(o.delTime||'23:59'));
+    if(o.delDate&&o.delTime){const dt=new Date(o.delDate+'T'+o.delTime);
       if(dt<now&&o.status!=='paid')cls='overdue';}
     t.innerHTML+=`<tr class="${cls}"><td>${o.time}</td><td>${o.name}<br><small>${o.phone}</small></td>
     <td>${o.weight||0}</td><td>${o.shoes||0}</td><td>${o.blankets||0}</td>
@@ -189,11 +291,11 @@ function render(){
     <td><button onclick="togglePay(${i})">${o.status}</button></td>
     <td>${isAdmin?`<button onclick="delOrder(${i})">🗑</button>`:'-'}</td></tr>`;
   });
-  document.getElementById('total').textContent=`Total: KSh ${total} | Collected: KSh ${paid} | Pending: KSh ${total-paid}`;
+  document.getElementById('total').textContent=`Today — Total: KSh ${total} | Collected: KSh ${paid} | Pending: KSh ${total-paid}`;
 }
 function exportCSV(){
   let csv='Date,Time,Name,Phone,Weight(Kgs),Shoes,Blankets,DeliveryDate,DeliveryTime,Amount,Status\n';
-  JSON.parse(localStorage.getItem(KEY)||'[]').forEach(o=>{
+  getAllOrders().forEach(o=>{
     csv+=`${o.date},${o.time},${o.name},${o.phone},${o.weight||0},${o.shoes||0},${o.blankets||0},${o.delDate||''},${o.delTime||''},${o.amount},${o.status}\n`;
   });
   const a=document.createElement('a');
