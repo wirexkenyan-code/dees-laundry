@@ -3,251 +3,119 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f6f0e1">
-<title>Dee's Laundry — Day Book</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3a2.5 2.5 0 0 0-2.5 2.5c0 1 .6 1.8 1.5 2.2M3.5 14l8.5-5.8L20.5 14M6 14v5h12v-5' fill='none' stroke='%2323261e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Dee's Laundry</title>
 <style>
-  :root{
-    --paper:#f6f0e1; --card:#fbf7ec; --white:#fffcf4;
-    --ink:#23261e; --muted:#8b8574; --line:#ddd4bd;
-    --green:#1d6b4f; --green-ink:#134d38; --red:#b8402c; --amber:#96690b;
-  }
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  html{scroll-behavior:smooth}
-  body{font:16px/1.5 'Space Grotesk',sans-serif;background:var(--paper);color:var(--ink);min-height:100dvh}
-  h1,h2,h3,.display{font-family:'Fraunces',serif}
-  .num{font-family:'IBM Plex Mono',monospace}
-  .smallcaps{letter-spacing:.12em;text-transform:uppercase;font-size:.72rem;font-weight:600}
-  .mut{color:var(--muted)} .grn{color:var(--green-ink)} .rd{color:var(--red)}
-  button{font:inherit;color:inherit;cursor:pointer;background:none;border:none}
-  input,select,textarea{font:inherit;color:var(--ink);background:var(--white);border:1.5px solid var(--line);border-radius:10px;padding:.62rem .8rem;width:100%;min-height:44px;font-size:16px;outline:none;transition:border-color .15s, box-shadow .15s}
-  input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(29,107,79,.14)}
-  label{display:block;font-size:.74rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 5px}
-  ::placeholder{color:#b3ac99}
-  .primary{display:inline-flex;align-items:center;gap:.45rem;background:var(--ink);color:var(--paper);padding:.66rem 1.1rem;border-radius:11px;font-weight:600;transition:background .15s,transform .1s}
-  .primary:hover{background:#15170f}
-  .primary:active{transform:translateY(1px)}
-  button svg{width:18px;height:18px}
-  .ghost{display:inline-flex;align-items:center;gap:.45rem;padding:.6rem 1rem;border:1.5px solid var(--line);border-radius:11px;font-weight:500;background:var(--card);transition:border-color .15s,background .15s}
-  .ghost:hover{border-color:var(--ink)}
-  .danger{display:inline-flex;align-items:center;gap:.45rem;background:var(--red);color:#fff7ee;padding:.62rem 1.05rem;border-radius:11px;font-weight:600}
-  .iconbtn{display:inline-grid;place-items:center;width:40px;height:40px;border:1.5px solid var(--line);border-radius:11px;background:var(--card)}
-  .iconbtn:hover{border-color:var(--ink)}
-  .full{width:100%;justify-content:center;margin-top:14px}
-
-  /* ---------- LOGIN ---------- */
-  #loginScreen{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px;gap:6px}
-  .line-art{width:min(540px,88vw);margin-bottom:6px}
-  .sway{transform-box:view-box;animation:sway 3.8s ease-in-out infinite alternate}
-  @keyframes sway{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
-  .loginover{letter-spacing:.34em;font-size:.7rem;font-weight:600;color:var(--green-ink);text-transform:uppercase}
-  .loginword{font-size:clamp(38px,9vw,54px);font-weight:600;line-height:1.1;text-align:center}
-  .loginsub{color:var(--muted);font-size:.92rem;margin:2px 0 26px}
-  .logincard{width:min(380px,100%);background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:26px 24px 22px;box-shadow:0 28px 60px -34px rgba(35,38,30,.45)}
-  .logincard h3{font-size:1.15rem;margin-bottom:2px}
-  .logincard .sub{font-size:.86rem;color:var(--muted);margin-bottom:14px}
-  .codein{font-family:'IBM Plex Mono',monospace;letter-spacing:.25em;text-align:center;border-radius:12px}
-  .lerr{color:var(--red);font-size:.84rem;min-height:20px;margin-top:8px;text-align:center}
-  .shake{animation:shk .4s}
-  @keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
-  .tinylink{display:block;text-align:center;margin-top:16px;font-size:.8rem;color:var(--muted);text-decoration:underline}
-  .tinylink:hover{color:var(--red)}
-
-  /* ---------- APP SHELL ---------- */
-  #app{display:none}
-  .side{display:none}
-  main{max-width:820px;margin:0 auto;padding:20px clamp(14px,4vw,40px) calc(96px + env(safe-area-inset-bottom))}
-  main section{display:none;animation:pop .26s ease}
-  main section.on{display:block}
-  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-  .viewhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
-  .datenav{display:flex;align-items:center;gap:8px}
-  .datelabel{min-width:190px;text-align:center}
-  .datelabel .dl{font-family:'Fraunces',serif;font-size:1.35rem;font-weight:600}
-  .nowchip{display:inline-block;margin:2px auto 0;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;border:1.5px solid var(--line);color:var(--muted);border-radius:999px;padding:1px 9px;cursor:pointer}
-  .nowchip:hover{border-color:var(--green);color:var(--green-ink)}
-
-  /* ledger (auto-sum) */
-  .ledger{border-top:3px double var(--ink);margin:16px 0 10px}
-  .lrow{display:flex;justify-content:space-between;align-items:baseline;padding:11px 2px;border-bottom:1px solid var(--line)}
-  .lrow span{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--muted)}
-  .lrow b{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:1.08rem}
-  .lede{padding:10px 2px;border-bottom:1px solid var(--line)}
-
-  /* order rows */
-  .orow{display:grid;grid-template-columns:auto 1fr auto;gap:12px;width:100%;text-align:left;padding:15px 8px;border-bottom:1px dashed var(--line);border-radius:12px;align-items:center;transition:background .13s}
-  .orow:hover{background:rgba(35,38,30,.045)}
-  .otime{color:var(--muted);font-size:.82rem}
-  .otop{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-  .ocode{font-weight:600;font-size:.86rem}
-  .oname{font-weight:600}
-  .chip{font-size:.64rem;letter-spacing:.09em;text-transform:uppercase;border:1.5px solid var(--muted);color:var(--muted);padding:1px 8px;border-radius:999px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
-  .chip i{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}
-  .chip.ready{border-color:var(--green);color:var(--green-ink)}
-  .chip.done{border-color:var(--ink);background:var(--ink);color:var(--paper)}
-  .osub{font-size:.8rem;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:48ch}
-  .oright{text-align:right;font-size:.95rem}
-  .oright .bal{font-size:.76rem;margin-top:2px}
-  .empty{padding:52px 10px;text-align:center;color:var(--muted)}
-  .empty .ring{width:64px;height:64px;border:1.5px solid var(--line);border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;background:var(--card)}
-  .empty .ring svg{width:28px;height:28px;color:var(--green)}
-
-  /* customers */
-  .searchrow{display:flex;gap:10px;margin:6px 0 4px}
-  .clist{margin-top:8px}
-  .crow{display:grid;grid-template-columns:1fr auto;gap:10px;width:100%;text-align:left;padding:14px 8px;border-bottom:1px dashed var(--line);border-radius:12px;align-items:center}
-  .crow:hover{background:rgba(35,38,30,.045)}
-  .crow .nm{font-weight:600}
-  .crow .ph{font-family:'IBM Plex Mono',monospace;font-size:.8rem;color:var(--muted)}
-  .crow .cta{text-align:right;font-size:.8rem;color:var(--muted)}
-  .crow .cta b{display:block;font-family:'IBM Plex Mono',monospace;font-size:.92rem;font-weight:500}
-
-  /* summary */
-  .bignum{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(44px,10vw,62px);line-height:1.05;margin:10px 2px 0}
-  .bars{display:flex;align-items:flex-end;gap:3px;height:120px;border-bottom:1.5px solid var(--line);padding:0 2px}
-  .bar{flex:1;background:var(--ink);border-radius:3px 3px 0 0;min-height:3px;opacity:.88}
-  .bar.zero{background:var(--line);min-height:2px}
-  .bar.today{background:var(--green)}
-  .barx{display:flex;gap:3px;padding:4px 2px 0;color:var(--muted);font-size:.62rem;font-family:'IBM Plex Mono',monospace}
-  .barx span{flex:1;text-align:center}
-  table.days{width:100%;border-collapse:collapse;margin-top:8px;font-size:.86rem}
-  table.days th{text-align:left;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:8px 6px;border-bottom:1.5px solid var(--line)}
-  table.days td{padding:9px 6px;border-bottom:1px dashed var(--line)}
-  table.days th:last-child,table.days td:last-child,table.days th:nth-child(n+3),table.days td:nth-child(n+3){text-align:right}
-  table.days tr.drow{cursor:pointer}
-  table.days tr.drow:hover td{background:rgba(35,38,30,.05)}
-  h2.stitle{font-size:1.2rem;margin-top:34px}
-
-  /* settings */
-  .sblock{border-top:3px double var(--ink);margin-top:30px;padding-top:12px}
-  .sblock h3{font-size:1.12rem}
-  .sblock .sub{font-size:.84rem;color:var(--muted);margin-bottom:6px}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .prow{display:grid;grid-template-columns:1.4fr repeat(3,1fr) auto;gap:8px;align-items:center;margin-bottom:8px}
-  .prow input{padding:.5rem .6rem;min-height:40px}
-  .prow .iconbtn{width:36px;height:40px}
-  .phead{display:grid;grid-template-columns:1.4fr repeat(3,1fr) auto;gap:8px;font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-top:10px}
-  .phead span:not(:first-child){text-align:center}
-
-  /* bottom nav (mobile) */
-  .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:90;display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-  .bottomnav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px 9px;color:var(--muted);font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
-  .bottomnav button svg{width:21px;height:21px}
-  .bottomnav button.active{color:var(--green-ink)}
-  #fab{display:none;position:fixed;right:18px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:91;width:58px;height:58px;border-radius:50%;background:var(--ink);color:var(--paper);place-items:center;box-shadow:0 14px 30px -12px rgba(35,38,30,.6)}
-  #fab svg{width:26px;height:26px}
-  @media (max-width:919px){ body[data-view="today"] #fab{display:grid} }
-  @media (min-width:920px){
-    .side{display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;width:234px;border-right:1.5px solid var(--line);padding:22px 14px;background:var(--paper);z-index:50}
-    .side .brand{display:flex;align-items:center;gap:10px;padding:0 6px 18px;border-bottom:1.5px solid var(--line);margin-bottom:14px}
-    .side .mark{width:38px;height:38px;border:2px solid var(--ink);border-radius:12px;display:grid;place-items:center;flex:none}
-    .side .mark svg{width:22px;height:22px}
-    .side .bt{font-family:'Fraunces',serif;font-weight:600;font-size:1.02rem;line-height:1.15}
-    .side .bs{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--green-ink);font-weight:600}
-    .side nav{display:flex;flex-direction:column;gap:4px}
-    .side .navbtn{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:11px;font-weight:500;color:var(--ink);text-align:left}
-    .side .navbtn:hover{background:rgba(35,38,30,.06)}
-    .side .navbtn.active{background:var(--ink);color:var(--paper)}
-    .side .spacer{flex:1}
-    .side .logout{color:var(--muted);display:flex;gap:11px;align-items:center;padding:11px 12px;border-radius:11px}
-    .side .logout:hover{color:var(--red)}
-    main{margin-left:234px;padding-bottom:60px}
-    .bottomnav,#fab{display:none!important}
-  }
-
-  /* ---------- overlays ---------- */
-  .ovl{position:fixed;inset:0;background:rgba(35,38,30,.46);z-index:200;display:none}
-  .ovl.open{display:flex;align-items:flex-end;justify-content:center}
-  #sheet{z-index:230} #custPanel{z-index:220} #panel{z-index:240} #modal{z-index:300}
-  @media (min-width:720px){ .ovl.open{align-items:center;padding:20px} }
-  .ovlcard{background:var(--paper);width:100%;max-width:620px;max-height:94dvh;display:flex;flex-direction:column;border:1.5px solid var(--line);border-radius:20px 20px 0 0;animation:rise .3s cubic-bezier(.2,.9,.3,1);position:relative;overflow:hidden}
-  @media (min-width:720px){ .ovlcard{border-radius:20px;max-height:88vh} }
-  @keyframes rise{from{transform:translateY(34px);opacity:0}to{transform:none;opacity:1}}
-  .ovl-head{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 10px;flex:none}
-  .ovl-head h3{font-size:1.2rem}
-  .ovl-body{overflow-y:auto;padding:2px 18px 14px}
-  .ovl-foot{flex:none;border-top:1.5px solid var(--line);background:var(--card);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:14px}
-  .ovl-foot .tt{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
-  .ovl-foot .big{font-family:'IBM Plex Mono',monospace;font-size:1.5rem;font-weight:600}
-
-  /* sheet lines */
-  .lrow{display:grid;grid-template-columns:1.5fr 1.3fr 58px auto;gap:7px;align-items:center;margin-bottom:8px}
-  .lrow select,.lrow input{padding:.5rem .55rem;min-height:42px}
-  .lrow .lqty{text-align:center;font-family:'IBM Plex Mono',monospace}
-  .lrow .iconbtn{width:38px;height:42px}
-  .lrow .lsub{grid-column:1/4;text-align:right;font-family:'IBM Plex Mono',monospace;font-size:.8rem;color:var(--muted)}
-  .namewrap{position:relative}
-  #nameSug{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--white);border:1.5px solid var(--line);border-radius:12px;z-index:20;overflow:hidden;box-shadow:0 18px 40px -20px rgba(35,38,30,.5)}
-  #nameSug button{display:block;width:100%;text-align:left;padding:11px 13px;border-bottom:1px dashed var(--line);font-size:.92rem}
-  #nameSug button:last-child{border-bottom:none}
-  #nameSug button:hover{background:rgba(29,107,79,.08)}
-  #nameSug .m{color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:.76rem;margin-left:8px}
-  .payrow{display:flex;gap:8px}
-  .seg{display:flex;border:1.5px solid var(--line);border-radius:11px;overflow:hidden;background:var(--card)}
-  .seg button{flex:1;padding:.55rem 4px;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;font-weight:600;color:var(--muted)}
-  .seg button.on{background:var(--ink);color:var(--paper)}
-
-  /* order panel */
-  .pltable{margin-top:10px}
-  .plh,.plline{display:grid;grid-template-columns:1.6fr 44px 74px 80px;gap:6px;font-size:.86rem}
-  .plh{font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:0 2px 7px;border-bottom:1.5px solid var(--line)}
-  .plh span:not(:first-child),.plline span:not(:first-child){text-align:right;font-family:'IBM Plex Mono',monospace}
-  .plline{padding:9px 2px;border-bottom:1px dashed var(--line)}
-  .plline .svc{display:block;font-size:.7rem;color:var(--muted)}
-  .bigtot{font-size:1.02rem;font-weight:600}
-  .actionrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-  .whot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px dashed var(--line);padding:12px 2px}
-  .whot b{font-family:'IBM Plex Mono',monospace;font-weight:500}
-  .hrow{display:grid;grid-template-columns:86px 74px 1fr auto;gap:8px;width:100%;text-align:left;padding:11px 6px;border-bottom:1px dashed var(--line);border-radius:10px;align-items:center;font-size:.88rem}
-  .hrow:hover{background:rgba(35,38,30,.05)}
-  .hrow .num2{font-family:'IBM Plex Mono',monospace}
-
-  /* stamp — signature moment */
-  .stampwrap{position:absolute;top:38px;right:20px;width:118px;height:118px;pointer-events:none;z-index:5}
-  .stampwrap svg{width:100%;height:100%;color:var(--red);mix-blend-mode:multiply;opacity:0;animation:stampin .45s cubic-bezier(.2,1.4,.3,1) forwards}
-  .stampwrap.green svg{color:var(--green)}
-  @keyframes stampin{0%{transform:rotate(-32deg) scale(1.9);opacity:0}55%{opacity:.95}100%{transform:rotate(-12deg) scale(1);opacity:.9}}
-  .stampwrap .ring{fill:none;stroke:currentColor;stroke-width:3}
-  .stampwrap .st1{font:600 12.5px 'Space Grotesk';letter-spacing:3.2px;fill:currentColor}
-  .stampwrap .st2{font:600 15px 'Fraunces';letter-spacing:1px;fill:currentColor}
-  .stampwrap .st3{font:500 10px 'IBM Plex Mono';fill:currentColor}
-
-  /* toasts + modal */
-  #toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:400;display:flex;flex-direction:column;gap:8px;align-items:center;width:max-content;max-width:92vw}
-  @media (min-width:920px){ #toasts{bottom:26px} }
-  .toast{background:var(--ink);color:var(--paper);padding:11px 18px;border-radius:999px;font-size:.88rem;font-weight:500;box-shadow:0 14px 30px -12px rgba(35,38,30,.55);animation:tin .25s ease;display:flex;gap:8px;align-items:center;transition:opacity .4s,transform .4s;max-width:92vw}
-  .toast.err{background:var(--red)}
-  .toast.go{opacity:0;transform:translateY(8px)}
-  .toast svg{width:16px;height:16px;flex:none}
-  @keyframes tin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-  #modal .mbox{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:24px;width:min(400px,92vw);animation:rise .22s ease}
-  .mbtns{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
-
-  /* receipt print */
-  #printArea{display:none}
-  @media print{
-    body>#app,body>#loginScreen,body>#toasts{display:none!important}
-    body{background:#fff}
-    #printArea{display:block;width:72mm;margin:0 auto;font:12px/1.55 'IBM Plex Mono',monospace;color:#000}
-    #printArea .rc{text-align:center}
-    #printArea h1{font:700 16px 'IBM Plex Mono',monospace;letter-spacing:.06em}
-    #printArea .rule{border-top:1px dashed #000;margin:7px 0}
-    #printArea .rl{display:flex;justify-content:space-between;gap:8px}
-    #printArea .rtot{display:flex;justify-content:space-between;font-weight:700;font-size:13px;margin-top:3px}
-  }
-  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important}}
+  body{font-family:Arial,sans-serif;background:#f5f5f5;margin:0;padding:20px}
+  button{font-size:16px;padding:10px 20px;margin:4px;cursor:pointer}
+  input,select{font-size:16px;padding:10px;margin:4px;width:180px}
+  table{border-collapse:collapse;width:100%;margin-top:10px;background:#fff}
+  th,td{border:1px solid #ccc;padding:8px;text-align:left}
+  th{background:#23261e;color:#fff}
+  #login{max-width:400px;margin:60px auto;background:#fff;padding:30px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+  #app{display:none;max-width:800px;margin:0 auto}
+  #app.on{display:block}
+  .total{font-size:20px;font-weight:bold;color:#1d6b4f;margin-top:10px}
 </style>
 </head>
 <body>
 
-<!-- ============ LOGIN ============ -->
-<div id="loginScreen">
-  <svg class="line-art" viewBox="0 0 620 190" fill="none" aria-hidden="true">
-    <path d="M-10 26 Q310 78 630 26" stroke="#23261e" stroke-width="2.2"/>
-    <!-- hanging shirt -->
-    <g class="sway" style="transform-origin:150px 45px;animation-duration:4.1s">
-      <path d="M147 45 L144 78 M153 45 L156 78" stroke="#23261e" stroke-width="2.4" stroke-linecap="round"/>
-      <path d="M141 52 H159" stroke="#23261e" stroke-width="2.4" stroke-linecap="round"/>
-      <path d="M126 88 Q150 72 174 88 L187 105 L174 114 L168 104 V146 H132 V104 L126 114 L
+<div id="login">
+  <h2>🧺 DEE'S LAUNDRY</h2>
+  <p>Enter passcode</p>
+  <input type="password" id="pin" placeholder="Passcode">
+  <button onclick="doLogin()">Login</button>
+  <p style="font-size:12px;color:#888">Default: 1234 </p>
+</div>
+
+<div id="app">
+  <h1>DEE'S LAUNDRY</h1>
+  <p>Date: <span id="today"></span></p>
+  <h3>New Order</h3>
+  <input id="cname" placeholder="Customer name">
+  <input id="cphone" placeholder="Phone">
+  <input id="citems" placeholder="Items (e.g. 3 shirts, 2 pants)">
+  <input id="amount" type="number" placeholder="Amount (KSh)">
+  <select id="status">
+    <option value="unpaid">Unpaid</option>
+    <option value="paid">Paid</option>
+  </select>
+  <button onclick="addOrder()">Add Order</button>
+
+  <h3>Today's Orders</h3>
+  <table id="ordersTable">
+    <tr><th>Time</th><th>Name</th><th>Items</th><th>Amount</th><th>Status</th><th></th></tr>
+  </table>
+  <div class="total" id="total"></div>
+  <br><button onclick="doLogout()">Logout</button>
+  <button onclick="exportCSV()">Export CSV</button>
+</div>
+
+<script>
+const KEY='dees_orders', PINK='dees_pin';
+if(!localStorage.getItem(PINK)) localStorage.setItem(PINK,'1234');
+let d=new Date().toISOString().split('T')[0];
+document.getElementById('today').textContent=d;
+
+function getOrders(){return JSON.parse(localStorage.getItem(KEY)||'[]').filter(o=>o.date===d)}
+function saveOrders(all){localStorage.setItem(KEY,JSON.stringify(all))}
+
+function doLogin(){
+  if(document.getElementById('pin').value===localStorage.getItem(PINK)){
+    document.getElementById('login').style.display='none';
+    document.getElementById('app').classList.add('on');
+    render();
+  }else alert('Wrong passcode');
+}
+function doLogout(){location.reload()}
+
+function addOrder(){
+  const n=document.getElementById('cname').value.trim();
+  const amt=parseFloat(document.getElementById('amount').value);
+  if(!n||!amt){alert('Enter name and amount');return}
+  const all=JSON.parse(localStorage.getItem(KEY)||'[]');
+  all.push({date:d,time:new Date().toLocaleTimeString(),name:n,
+    phone:document.getElementById('cphone').value,
+    items:document.getElementById('citems').value,
+    amount:amt,status:document.getElementById('status').value});
+  saveOrders(all);
+  ['cname','cphone','citems','amount'].forEach(i=>document.getElementById(i).value='');
+  render();
+}
+function togglePay(i){
+  const all=JSON.parse(localStorage.getItem(KEY)||'[]');
+  const todays=all.filter(o=>o.date===d), k=all.indexOf(todays[i]);
+  all[k].status=all[k].status==='paid'?'unpaid':'paid';
+  saveOrders(all);render();
+}
+function delOrder(i){
+  if(!confirm('Delete this order?'))return;
+  const all=JSON.parse(localStorage.getItem(KEY)||'[]');
+  const todays=all.filter(o=>o.date===d);
+  all.splice(all.indexOf(todays[i]),1);
+  saveOrders(all);render();
+}
+function render(){
+  const t=document.getElementById('ordersTable');
+  t.innerHTML='<tr><th>Time</th><th>Name</th><th>Items</th><th>Amount</th><th>Status</th><th></th></tr>';
+  let total=0,paid=0;
+  getOrders().forEach((o,i)=>{
+    if(o.status==='paid')paid+=o.amount; total+=o.amount;
+    t.innerHTML+=`<tr><td>${o.time}</td><td>${o.name}<br><small>${o.phone}</small></td>
+    <td>${o.items}</td><td>KSh ${o.amount}</td>
+    <td><button onclick="togglePay(${i})">${o.status}</button></td>
+    <td><button onclick="delOrder(${i})">🗑</button></td></tr>`;
+  });
+  document.getElementById('total').textContent=`Total: KSh ${total} | Collected: KSh ${paid} | Pending: KSh ${total-paid}`;
+}
+function exportCSV(){
+  let csv='Date,Time,Name,Phone,Items,Amount,Status\n';
+  JSON.parse(localStorage.getItem(KEY)||'[]').forEach(o=>{
+    csv+=`${o.date},${o.time},${o.name},${o.phone},"${o.items}",${o.amount},${o.status}\n`;
+  });
+  const a=document.createElement('a');
+  a.href='data:text/csv,'+encodeURIComponent(csv);
+  a.download='dees-laundry.csv';a.click();
+}
+</script>
+</body>
+</html>
