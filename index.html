@@ -22,7 +22,7 @@
   .panel h3{color:#23261e;text-shadow:none}
 
   /* ---- motorcycle lane ---- */
-  .lane{position:relative;height:110px;overflow:hidden;margin:6px 0 12px;
+  .lane{position:relative;height:120px;overflow:hidden;margin:12px 0 12px;
     background:linear-gradient(to bottom,rgba(255,255,255,.06) 55%,rgba(0,0,0,.35));
     border-radius:14px;border:1.5px solid rgba(255,255,255,.15)}
   .lane .road{position:absolute;bottom:18px;left:0;right:0;height:0;
@@ -36,12 +36,19 @@
     background:rgba(255,255,255,.25);animation:puff 1s linear infinite;left:-30px}
   @keyframes puff{from{transform:translateX(0) scale(.6);opacity:.8}to{transform:translateX(-70px) scale(1.8);opacity:0}}
 
-  /* ---- courier photo ---- */
+  /* ---- OWNER PROFILE IMAGE (Smaller) ---- */
   .courier{display:flex;justify-content:center;margin:4px 0 14px}
-  .courier .ph{width:min(320px,86%);border-radius:16px;border:3px solid #0f9d58;
-    box-shadow:0 10px 26px rgba(0,0,0,.5);display:block}
-  .courier .cap{text-align:center;color:#fff;font-size:13px;margin-top:8px;letter-spacing:1px;
-    background:rgba(0,0,0,.45);border-radius:999px;padding:4px 14px;display:inline-block}
+  .courier .ph{
+    width:130px; height:130px; /* SMALLER SIZE */
+    border-radius:50%; /* Circular */
+    border:3px solid #0f9d58;
+    box-shadow:0 6px 16px rgba(0,0,0,.4);
+    display:block;
+    object-fit:cover;
+  }
+  .courier .cap{
+    text-align:center;color:#fff;font-size:13px;margin-top:10px;letter-spacing:1px;
+    background:rgba(0,0,0,.45);border-radius:999px;padding:6px 18px;display:inline-block}
 
   .alltime{display:inline-block;background:rgba(255,255,255,.93);padding:14px 22px;border-radius:12px;margin-top:12px}
   .alltime .lbl{font-size:14px;color:#555;letter-spacing:1px;text-transform:uppercase;font-weight:bold}
@@ -62,10 +69,9 @@
 </head>
 <body>
 
-<!-- reusable animation -->
+<!-- reusable motorcycle art -->
 <div style="display:none">
   <svg id="bikeArt" viewBox="0 0 160 90">
-    <!-- rider -->
     <g>
       <circle cx="70" cy="30" r="9" fill="#c98e63"/>
       <path d="M61 26 q9 -12 12 -2 q2 4 -1 6 q-5 -4 -11 -4" fill="#222"/>
@@ -75,18 +81,13 @@
       <path d="M64 46 l-14 22 7 3 13 -20 Z" fill="#23394d"/>
       <path d="M85 35 l10 2 -1 5 -10 -2 Z" fill="#fff"/>
     </g>
-    <!-- delivery box -->
     <rect x="100" y="52" width="20" height="16" rx="2" fill="#0f9d58" stroke="#063" stroke-width="1.5"/>
     <path d="M110 55 v10 M105 60 h10" stroke="#fff" stroke-width="2"/>
-    <!-- frame -->
     <path d="M50 66 L64 46 L82 55 L96 70 M50 66 L96 70 M60 50 L72 64" stroke="#1a1a1a" stroke-width="4" fill="none" stroke-linecap="round"/>
     <path d="M64 46 L60 30 l8 -2 6 16" stroke="#0f9d58" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <!-- wheels -->
     <g class="wheel"><circle cx="50" cy="70" r="14" fill="none" stroke="#111" stroke-width="5"/><circle cx="50" cy="70" r="7" fill="#0f9d58"/><path d="M50 63 V77 M43 70 H57 M45 65 L55 75 M55 65 L45 75" stroke="#111" stroke-width="1.5"/></g>
     <g class="wheel"><circle cx="96" cy="70" r="14" fill="none" stroke="#111" stroke-width="5"/><circle cx="96" cy="70" r="7" fill="#0f9d58"/><path d="M96 63 V77 M89 70 H103 M91 65 L101 75 M101 65 L91 75" stroke="#111" stroke-width="1.5"/></g>
-    <!-- handlebar -->
     <path d="M82 55 L88 42 l8 3" stroke="#1a1a1a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-    <!-- headlight -->
     <circle cx="104" cy="48" r="3.5" fill="#ffe066" stroke="#996" stroke-width="1"/>
   </svg>
 </div>
@@ -118,19 +119,19 @@
   <h1 style="text-align:center">DEE'S LAUNDRY</h1>
   <p style="text-align:center;color:#fff" id="today"></p>
 
-  <!-- green delivery bike -->
   <div class="lane">
     <div class="road"></div>
     <div class="smoke"></div>
     <svg class="bike" viewBox="0 0 160 90"><use href="#bikeArt"/></svg>
   </div>
 
-  <!-- smiling courier -->
+  <!-- OWNER PROFILE (Smaller) -->
   <div class="courier">
     <div style="text-align:center">
-      <img class="ph" alt="Dee's Laundry delivery team"
-        src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=640&q=80&auto=format&fit=crop">
-      <div><span class="cap">🚚 Fresh, clean & on time — Dee's Delivery Team</span></div>
+      <!-- ⬇️ REPLACE THE LINK BELOW WITH YOUR UPLOAD LINK ⬇️ -->
+      <img class="ph" alt="Dee's Owner"
+        src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&q=80">
+      <div><span class="cap">💚 Dee's Laundry</span></div>
     </div>
   </div>
 
@@ -180,8 +181,6 @@ users=JSON.parse(localStorage.getItem(UKEY)||'null')||[
 function saveUsers(){localStorage.setItem(UKEY,JSON.stringify(users))}
 document.getElementById('today').textContent=d;
 
-// reminders
-let alerted={};
 function beep(){
   try{
     const ctx=new (window.AudioContext||window.webkitAudioContext)();
@@ -218,6 +217,7 @@ function checkReminders(){
   });
 }
 setInterval(checkReminders,20000);
+let alerted={};
 
 function getAllOrders(){return JSON.parse(localStorage.getItem(KEY)||'[]')}
 function getOrders(){return getAllOrders().filter(o=>o.date===d)}
