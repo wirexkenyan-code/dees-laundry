@@ -9,7 +9,7 @@
     background:linear-gradient(rgba(20,25,20,.72),rgba(20,25,20,.72)),
     url('https://images.unsplash.com/photo-1582735689369-4fe89db7114c?w=1600&q=80') center/cover fixed no-repeat;}
   button{font-size:16px;padding:10px 20px;margin:4px;cursor:pointer;border:none;border-radius:6px}
-  input,select{font-size:16px;padding:10px;margin:4px;width:180px;border-radius:6px;border:1px solid #ccc}
+  input,select{font-size:16px;padding:10px;margin:4px;border-radius:6px;border:1px solid #ccc}
   table{border-collapse:collapse;width:100%;margin-top:10px;background:rgba(255,255,255,.95)}
   th,td{border:1px solid #ccc;padding:8px;text-align:left}
   th{background:#23261e;color:#fff}
@@ -22,6 +22,7 @@
   #syncBadge{font-size:12px;padding:4px 10px;border-radius:20px;display:inline-block;margin-left:6px;color:#fff}
   #syncBadge.online{background:#0f9d58}
   #syncBadge.offline{background:#999}
+  #whoAmI{text-align:center;color:#fff;font-size:14px;margin-top:-8px}
   .title-shimmer{
     background:linear-gradient(90deg,#0f9d58,#fff,#0f9d58);background-size:200% auto;
     -webkit-background-clip:text;background-clip:text;color:transparent;
@@ -47,12 +48,18 @@
   .overdue{color:#b8402c;font-weight:bold}
   @keyframes greenblink{0%,100%{background-color:rgba(29,107,79,.15)}50%{background-color:rgba(29,107,79,.85)}}
   .blink-green{animation:greenblink .55s infinite;color:#fff}
+  .userchip{display:inline-block;background:#0f9d58;color:#fff;font-size:11px;padding:2px 8px;border-radius:10px;margin-left:4px}
+  .admchip{display:inline-block;background:#b8860b;color:#fff;font-size:11px;padding:2px 8px;border-radius:10px;margin-left:4px}
+  .statbox{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:10px 14px;display:inline-block;margin:4px;color:#fff}
+  .statbox .n{font-size:22px;font-weight:bold;color:#7ef0b0}
+  .statbox .l{font-size:11px;letter-spacing:1px;text-transform:uppercase;opacity:.85}
+  table.userstats td,tr.hl-user td{background:rgba(15,157,88,.12)}
   @media (prefers-reduced-motion:reduce){.bike{animation:none;left:20px}.wheel,.smoke{animation:none}.title-shimmer{animation:none}}
 </style>
 </head>
 <body>
 
-<!-- Firebase (Compat SDK - no build tools needed) -->
+<!-- Firebase -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
@@ -93,6 +100,7 @@
 <div id="app">
   <div class="title-shimmer">DEE'S LAUNDRY</div>
   <p style="text-align:center;color:#fff" id="today"></p>
+  <p id="whoAmI"></p>
 
   <div class="lane"><div class="road"></div><div class="smoke"></div><svg class="bike" viewBox="0 0 160 90"><use href="#bikeArt"/></svg></div>
 
@@ -116,27 +124,45 @@
     <button onclick="addOrder()">Add Order</button>
   </div>
 
+  <!-- ADMIN CONTROL PANEL -->
+  <div class="panel" id="adminPanel" style="display:none">
+    <h3>👑 Admin — View &amp; Filter Orders</h3>
+    <p style="font-size:13px;color:#555;margin:4px 0 8px">Every order saved by any user appears here live.</p>
+    <label style="font-size:13px">👤 Show user:</label>
+    <select id="filterUser" onchange="rerenderAdmin()"><option value="all">All users</option></select><br>
+    <label style="font-size:13px">📅 Show date:</label>
+    <input type="date" id="filterDate" value="" onchange="rerenderAdmin()">
+    <select id="filterDateMode" onchange="syncDatePicker()">
+      <option value="today">Today only</option>
+      <option value="picked">Pick a date</option>
+      <option value="all">All dates</option>
+    </select><br>
+    <label style="font-size:13px">💵 Status:</label>
+    <select id="filterPaid" onchange="rerenderAdmin()">
+      <option value="all">All</option><option value="paid">Paid only</option><option value="unpaid">Unpaid only</option>
+    </select>
+    <button onclick="exportCSV()">⬇ Export (filtered)</button>
+    <div id="adminStats" style="margin-top:10px"></div>
+    <!-- Per-user breakdown -->
+    <h4 style="margin:14px 0 4px">Per-user totals (filtered date range)</h4>
+    <table class="userstats" id="userStatsTable"></table>
+  </div>
+
   <div class="panel" id="userPanel" style="display:none">
     <h3>Users</h3>
     <div id="userList"></div>
     <button id="addUserBtn" onclick="document.getElementById('userModal').classList.add('open')">➕ Add User</button>
   </div>
 
-  <h3 style="color:#fff">Today's Orders</h3>
+  <h3 style="color:#fff" id="ordersHeading">Today's Orders</h3>
   <table id="ordersTable"></table>
   <div class="total" id="total"></div>
   <br>
-  <button onclick="exportCSV()">Export CSV</button>
   <button onclick="doLogout()">Logout</button>
 </div>
 
 <script>
-  /* ============================================================
-     1. FIREBASE CONFIG — paste your own values here (free).
-        Create a project at https://console.firebase.google.com,
-        add a "Realtime Database" (start in test mode), then
-        copy the config snippet Firebase gives you.
-        If left empty, the app falls back to localStorage mode. */
+  /* Firebase config — paste yours (see instructions) */
   const firebaseConfig = {
     apiKey: "YOUR_API_KEY",
     authDomain: "YOUR_PROJECT.firebaseapp.com",
@@ -147,91 +173,78 @@
     appId: "YOUR_APP_ID"
   };
 
-  /* ============================================================ */
   const KEY='dees_orders', UKEY='dees_users', DELCODE='0909';
   let d=new Date().toISOString().split('T')[0];
   let alerted={};
-  let isAdmin=false;
-
-  /* -------- Data layer: cloud (Firebase) or local (localStorage) -------- */
+  let isAdmin=false, myName='';
   let online=false, db=null;
   let ORDERS=[], USERS=[];
+  let loggedIn=false;
 
   const DEFAULT_USERS=[
     {name:'User',code:'1212',admin:false},
     {name:'Admin',code:'2121',admin:true}
   ];
 
+  /* ---------------- data layer ---------------- */
   function initFirebase(){
     try{
-      if(!firebaseConfig.apiKey || firebaseConfig.apiKey==="YOUR_API_KEY") return false;
+      if(!firebaseConfig.apiKey||firebaseConfig.apiKey==="YOUR_API_KEY")return false;
       firebase.initializeApp(firebaseConfig);
       db=firebase.database();
       return true;
-    }catch(e){ return false; }
+    }catch(e){return false}
   }
-
   function setBadge(){
     const b=document.getElementById('syncBadge');
     b.className='syncBadge '+(online?'online':'offline');
     b.textContent=online?'☁ synced live':'local only';
   }
-
   function boot(){
     online=initFirebase();
     setBadge();
-
     if(online){
-      // Subscribe — any change from ANY device updates the screen instantly
-      db.ref('users').on('value', s=>{
+      db.ref('users').on('value',s=>{
         USERS=s.val()||DEFAULT_USERS;
-        localStorage.setItem(UKEY,JSON.stringify(USERS)); // offline cache
-        renderUsers();
-      }, err=>{online=false;setBadge();loadLocal();});
-
-      db.ref('orders').on('value', s=>{
+        localStorage.setItem(UKEY,JSON.stringify(USERS));
+        renderUsers();refreshFilterUsers();
+      },err=>{online=false;setBadge();loadLocal();refreshFilterUsers();renderUsers();});
+      db.ref('orders').on('value',s=>{
         ORDERS=s.val()||[];
-        localStorage.setItem(KEY,JSON.stringify(ORDERS)); // offline cache
+        localStorage.setItem(KEY,JSON.stringify(ORDERS));
         renderAllTime();
-        if(loggedIn) render();
-      }, err=>{online=false;setBadge();loadLocal();});
-
+        if(loggedIn)render();
+      },err=>{online=false;setBadge();loadLocal();renderAllTime();if(loggedIn)render();});
     }else{
-      loadLocal();
-      // Same-device multi-tab sync (localStorage events)
-      window.addEventListener('storage', e=>{
+      loadLocal();refreshFilterUsers();renderUsers();
+      window.addEventListener('storage',e=>{
         if(e.key===KEY){ORDERS=JSON.parse(e.newValue||'[]');renderAllTime();if(loggedIn)render();}
-        if(e.key===UKEY){USERS=JSON.parse(e.newValue||'[]');renderUsers();}
+        if(e.key===UKEY){USERS=JSON.parse(e.newValue||'[]');renderUsers();refreshFilterUsers();}
       });
     }
   }
-
   function loadLocal(){
     ORDERS=JSON.parse(localStorage.getItem(KEY)||'[]');
     USERS=JSON.parse(localStorage.getItem(UKEY)||'null')||DEFAULT_USERS;
     renderAllTime();
   }
-
   function persistOrders(all){
     ORDERS=all;
-    localStorage.setItem(KEY,JSON.stringify(all));   // instant cache
-    if(online) db.ref('orders').set(all);             // push to cloud
+    localStorage.setItem(KEY,JSON.stringify(all));
+    if(online)db.ref('orders').set(all);
     renderAllTime();
   }
-
   function persistUsers(){
     localStorage.setItem(UKEY,JSON.stringify(USERS));
-    if(online) db.ref('users').set(USERS);
-    renderUsers();
+    if(online)db.ref('users').set(USERS);
+    renderUsers();refreshFilterUsers();
   }
+  function getAllOrders(){return ORDERS}
+  function getOrders(){return ORDERS.filter(o=>o.date===d)}
 
-  /* ---- helpers (all reads come from the live in-memory arrays) ---- */
-  function getAllOrders(){ return ORDERS; }
-  function getOrders(){ return ORDERS.filter(o=>o.date===d); }
-
-  let loggedIn=false;
   document.getElementById('today').textContent=d;
 
+  /* ---------------- reminders ---------------- */
   function beep(){
     try{
       const ctx=new (window.AudioContext||window.webkitAudioContext)();
@@ -246,7 +259,6 @@
       });
     }catch(e){}
   }
-
   function checkReminders(){
     if(!loggedIn)return;
     const now=new Date(), t=document.getElementById('ordersTable');
@@ -271,20 +283,136 @@
   }
   setInterval(checkReminders,20000);
 
+  /* ---------------- totals / rendering ---------------- */
   function renderAllTime(){
     let sum=0,collected=0;
-    getAllOrders().forEach(o=>{sum+=o.amount;if(o.status==='paid')collected+=o.amount});
+    getAllOrders().forEach(o=>{sum+=+o.amount||0;if(o.status==='paid')collected+=+o.amount||0});
     document.getElementById('allTimeTotal').textContent='KSh '+sum.toLocaleString();
     document.getElementById('allTimeTotal').title='Collected so far: KSh '+collected.toLocaleString();
   }
 
+  /* ---- ADMIN: build the "Show user" dropdown from actual logged users ---- */
+  function refreshFilterUsers(){
+    const sel=document.getElementById('filterUser');
+    const cur=sel.value||'all';
+    const names=[...new Set(getAllOrders().map(o=>o.by).filter(Boolean))]; // any name ever seen in orders
+    USERS.forEach(u=>{if(!names.includes(u.name))names.push(u.name)});
+    sel.innerHTML='<option value="all">All users</option>'+names.map(n=>`<option value="${n}">${n}</option>`).join('');
+    sel.value=names.includes(cur)?cur:'all';
+  }
+
+  function syncDatePicker(){
+    const mode=document.getElementById('filterDateMode').value;
+    const dp=document.getElementById('filterDate');
+    dp.disabled=(mode!=='picked');
+    if(mode==='today')dp.value=d;
+    if(mode==='picked'&&!dp.value)dp.value=d;
+    rerenderAdmin();
+  }
+
+  /* Orders that match the admin's current filter choices */
+  function getFilteredOrders(){
+    let list=getAllOrders().slice();
+    const u=document.getElementById('filterUser').value;
+    const mode=document.getElementById('filterDateMode').value;
+    const dt=document.getElementById('filterDate').value;
+    const paid=document.getElementById('filterPaid').value;
+    if(u!=='all')list=list.filter(o=>o.by===u);
+    if(mode==='today')list=list.filter(o=>o.date===d);
+    else if(mode==='picked')list=list.filter(o=>o.date===dt);
+    if(paid!=='all')list=list.filter(o=>o.status===paid);
+    list.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)); // newest first
+    return list;
+  }
+
+  function rerenderAdmin(){render()}
+
+  function render(){
+    const t=document.getElementById('ordersTable');
+    const usingFilters=isAdmin; // admins always see through their filters
+    const list=usingFilters?getFilteredOrders():getOrders();
+
+    // heading + export switch
+    document.getElementById('ordersHeading').textContent=isAdmin
+      ?(document.getElementById('filterDateMode').value==='all'?'All Orders (filtered)':'Orders (filtered)')
+      :"Today's Orders";
+
+    let cols='<tr><th>Time</th><th>Name</th><th>Wt(Kg)</th><th>Shoes</th><th>Duvets</th><th>Delivery</th><th>Amount</th><th>Status</th>';
+    cols+=isAdmin?'<th>Added by</th><th></th></tr>':'<th></th></tr>';
+    t.innerHTML=cols;
+
+    let total=0,paid=0,now=new Date();
+    list.forEach(o=>{
+      if(o.status==='paid')paid+=+o.amount||0;total+=+o.amount||0;
+      let cls='';if(o.delDate&&o.delTime&&new Date(o.delDate+'T'+o.delTime)<now&&o.status!=='paid')cls='overdue';
+      const rowId=o.date+'|'+o.time+'|'+o.name; // stable identity
+      t.innerHTML+=`<tr class="${cls}" data-oid="${rowId}">
+        <td>${o.date&&isAdmin?o.date+'<br>':''}${o.time}</td>
+        <td>${o.name}<br><small>${o.phone||''}</small></td>
+        <td>${o.weight||0}</td><td>${o.shoes||0}</td><td>${o.blankets||0}</td>
+        <td>${o.delDate?(o.delDate+' '+(o.delTime||'')):'-'}${cls?'<br><small>OVERDUE</small>':''}</td>
+        <td>KSh ${o.amount}</td>
+        <td><button onclick="togglePay('${rowId}')">${o.status}</button></td>
+        ${isAdmin?`<td>${o.by||'—'}</td><td><button onclick="delOrder('${rowId}')">🗑</button></td>`:`<td>-</td>`}
+        </tr>`;
+    });
+    document.getElementById('total').textContent=`Total: KSh ${total} | Collected: KSh ${paid} | Pending: KSh ${total-paid}`;
+
+    if(isAdmin)renderAdminStats(list);
+  }
+
+  function renderAdminStats(list){
+    let orders=list.length,amt=0,paid=0;
+    list.forEach(o=>{amt+=+o.amount||0;if(o.status==='paid')paid+=+o.amount||0});
+    document.getElementById('adminStats').innerHTML=
+      `<div class="statbox"><div class="n">${orders}</div><div class="l">Orders</div></div>
+       <div class="statbox"><div class="n">KSh ${amt.toLocaleString()}</div><div class="l">Value</div></div>
+       <div class="statbox"><div class="n">KSh ${paid.toLocaleString()}</div><div class="l">Collected</div></div>
+       <div class="statbox"><div class="n">KSh ${(amt-paid).toLocaleString()}</div><div class="l">Pending</div></div>`;
+
+    // per-user breakdown (respects the date filter, ignores user filter)
+    const mode=document.getElementById('filterDateMode').value;
+    const dt=document.getElementById('filterDate').value;
+    let base=getAllOrders().slice();
+    if(mode==='today')base=base.filter(o=>o.date===d);
+    else if(mode==='picked')base=base.filter(o=>o.date===dt);
+    const by={};
+    base.forEach(o=>{
+      const n=o.by||'(unknown)';
+      by[n]=by[n]||{n:0,amt:0,paid:0};
+      by[n].n++;by[n].amt+=+o.amount||0;if(o.status==='paid')by[n].paid+=+o.amount||0;
+    });
+    const names=Object.keys(by).sort();
+    const selUser=document.getElementById('filterUser').value;
+    let html='<tr><th>User</th><th>Orders</th><th>Value</th><th>Collected</th><th>Pending</th><th>Focus</th></tr>';
+    if(!names.length)html+='<tr><td colspan="6">No data yet</td></tr>';
+    names.forEach(n=>{
+      const s=by[n];
+      html+=`<tr class="${selUser===n?'hl-user':''}"><td><b>${n}</b></td><td>${s.n}</td><td>KSh ${s.amt.toLocaleString()}</td><td>KSh ${s.paid.toLocaleString()}</td><td>KSh ${(s.amt-s.paid).toLocaleString()}</td>
+        <td><button style="padding:4px 10px;font-size:12px" onclick="focusUser('${n}')">👁 view</button></td></tr>`;
+    });
+    document.getElementById('userStatsTable').innerHTML=html;
+  }
+
+  function focusUser(name){
+    const sel=document.getElementById('filterUser');
+    sel.value=name;
+    if([...sel.options].some(o=>o.value===name))render();
+    else{refreshFilterUsers();sel.value=name;render();}
+  }
+
+  /* ---------------- auth ---------------- */
   function doLogin(){
     const p=document.getElementById('pin').value;
     const u=USERS.find(x=>x.code===p);
     if(u){
-      loggedIn=true;
-      isAdmin=u.admin;
-      if(isAdmin)document.getElementById('userPanel').style.display='block';
+      loggedIn=true;isAdmin=u.admin;myName=u.name;
+      document.getElementById('whoAmI').textContent='Signed in as: '+myName+(isAdmin?' 👑 (Admin)':'');
+      if(isAdmin){
+        document.getElementById('userPanel').style.display='block';
+        document.getElementById('adminPanel').style.display='block';
+        document.getElementById('filterDate').value=d;
+      }
       document.getElementById('login').style.display='none';
       document.getElementById('app').classList.add('on');
       render();renderUsers();renderAllTime();checkReminders();
@@ -313,12 +441,13 @@
     USERS.forEach((u,i)=>{el.innerHTML+=`<div>${u.name} ${u.admin?'👑':''} ${!u.admin?`<button onclick="delUser(${i})">🗑</button>`:''}</div>`});
   }
 
+  /* ---------------- orders ---------------- */
   function addOrder(){
     const n=document.getElementById('cname').value.trim();
     const amt=parseFloat(document.getElementById('amount').value);
     if(!n||!amt){alert('Enter name & amount');return}
-    const all=getAllOrders().slice(); // copy
-    all.push({date:d,time:new Date().toLocaleTimeString(),name:n,
+    const all=getAllOrders().slice();
+    all.push({date:d,time:new Date().toLocaleTimeString(),by:myName,name:n,
       phone:document.getElementById('cphone').value,
       weight:document.getElementById('weight').value||0,
       shoes:document.getElementById('shoes').value||0,
@@ -330,44 +459,28 @@
     ['cname','cphone','weight','shoes','blankets','amount','delDate','delTime'].forEach(i=>document.getElementById(i).value='');
   }
 
-  function togglePay(i){
-    // find order by unique key so indexes from other devices can't collide
-    const target=getOrders()[i];
+  function findOrderRow(rowId){
+    const [od,tm,nm]=rowId.split('|');
+    return getAllOrders().findIndex(o=>o.date===od&&o.time===tm&&o.name===nm);
+  }
+  function togglePay(rowId){
     const all=getAllOrders().slice();
-    const k=all.findIndex(o=>sameOrder(o,target));
+    const k=findOrderRow(rowId);
     if(k>-1){all[k].status=all[k].status==='paid'?'unpaid':'paid';persistOrders(all);}
   }
-  function delOrder(i){
+  function delOrder(rowId){
     if(prompt('🔒 Delete Code (0909):')!==DELCODE)return;
-    const target=getOrders()[i];
     const all=getAllOrders().slice();
-    const k=all.findIndex(o=>sameOrder(o,target));
+    const k=findOrderRow(rowId);
     if(k>-1){all.splice(k,1);persistOrders(all);}
-  }
-  function sameOrder(a,b){
-    return a&&b&&a.date===b.date&&a.time===b.time&&a.name===b.name&&a.amount===b.amount;
-  }
-
-  function render(){
-    const t=document.getElementById('ordersTable');
-    t.innerHTML='<tr><th>Time</th><th>Name</th><th>Wt(Kg)</th><th>Shoes</th><th>Duvets</th><th>Delivery</th><th>Amount</th><th>Status</th><th></th></tr>';
-    let total=0,paid=0,now=new Date();
-    getOrders().forEach((o,i)=>{
-      if(o.status==='paid')paid+=o.amount;total+=o.amount;
-      let cls='';if(o.delDate&&o.delTime&&new Date(o.delDate+'T'+o.delTime)<now&&o.status!=='paid')cls='overdue';
-      t.innerHTML+=`<tr class="${cls}"><td>${o.time}</td><td>${o.name}<br><small>${o.phone}</small></td>
-      <td>${o.weight||0}</td><td>${o.shoes||0}</td><td>${o.blankets||0}</td>
-      <td>${o.delDate?(o.delDate+' '+(o.delTime||'')):'-'}${cls?'<br><small>OVERDUE</small>':''}</td>
-      <td>KSh ${o.amount}</td><td><button onclick="togglePay(${i})">${o.status}</button></td>
-      <td>${isAdmin?`<button onclick="delOrder(${i})">🗑</button>`:'-'}</td></tr>`;
-    });
-    document.getElementById('total').textContent=`Today — Total: KSh ${total} | Collected: KSh ${paid} | Pending: KSh ${total-paid}`;
   }
 
   function exportCSV(){
-    let csv='Date,Time,Name,Phone,Weight,Shoes,Blankets,DeliveryDate,DeliveryTime,Amount,Status\n';
-    getAllOrders().forEach(o=>{csv+=`${o.date},${o.time},${o.name},${o.phone||''},${o.weight||0},${o.shoes||0},${o.blankets||0},${o.delDate||''},${o.delTime||''},${o.amount},${o.status}\n`});
-    const a=document.createElement('a');a.href='data:text/csv,'+encodeURIComponent(csv);a.download='dees-laundry.csv';a.click();
+    // Admin exports exactly what they've filtered; regular user exports today
+    const list=isAdmin?getFilteredOrders():getOrders();
+    let csv='Date,Time,AddedBy,Name,Phone,Weight,Shoes,Blankets,DeliveryDate,DeliveryTime,Amount,Status\n';
+    list.forEach(o=>{csv+=`${o.date},${o.time},${o.by||''},${o.name},"${(o.phone||'').replace(/"/g,'""')}",${o.weight||0},${o.shoes||0},${o.blankets||0},${o.delDate||''},${o.delTime||''},${o.amount},${o.status}\n`});
+    const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='dees-laundry.csv';a.click();
   }
 
   boot();
